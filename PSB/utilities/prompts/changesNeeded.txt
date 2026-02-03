@@ -1,0 +1,4 @@
+1)[ Done - updated ] update past life by completely focusing on the person's social life/environment, communication, hurdles and internal transformation since the childhood using the accurate logics of vedic astrology .
+2)[ Done - verified ] check whether the present life phase section is generated based on the exact present antardasha and transits or using the previous or next one.[try to include the antardasha timing in the output so we can verify the source]
+3)[Done - updated] ensure that the ouput is free from all types of technical terms of astrology.
+4)[nothing upgraded - lets check later] need to improve a sligt more focus on suitable fields or domains in Career and purpose.

@@ -1,0 +1,249 @@
+/* Import a nice font if you like, for example, Inter */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Playfair+Display:wght@500;700&display=swap');
+
+/* --- Base Styles --- */
+.signup-container-wrapper {
+  background-color: #10132A; /* Dark background from design */
+  font-family: 'Inter', sans-serif;
+  color: #F9FAFB; /* Light text for general content */
+  /* Ensures content fits, adds padding for smaller screens */
+  padding: 2rem 0;
+  min-height: 100vh;
+  height: auto;
+}
+
+
+/* --- App Title and Subtitle (Reused from Login) --- */
+.app-title {
+  font-family: 'Poppins', serif; /* Use the brand font */
+  color: #F9FAFB;
+  font-size: 2rem; /* Make it a bit more prominent */
+  font-weight: 500; /* Bolder */
+  letter-spacing: 1.5px; /* Give it a logotype feel */
+  margin-bottom: 1rem !important; /* Adjust spacing */
+}
+
+.app-subtitle {
+  color: #B0B5D1; /* Lighter grey for subtitle */
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+/* --- Sign Up Card (Same style as Login Card) --- */
+.signup-card {
+  background-color: #1A1D38; /* Slightly lighter dark background for the card */
+  border-radius: 0px 38px 0px 38px;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.1); /* Light border for glossy effect */
+  backdrop-filter: blur(10px); /* Frosted glass effect */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2); /* Subtle shadow */
+}
+
+.signup-title {
+  color: #FFFFFF;
+  font-family: 'Playfair Display', serif; /* Be explicit with fallback */
+  font-size: 1.25rem; /* Larger, more of a heading */
+  font-weight: 500;
+  margin-bottom: 1rem !important; 
+}
+
+/* --- Form Labels (Reused from Login) --- */
+.form-label {
+  color: #B0B5D1; /* Softer color for less emphasis */
+  font-size: 0.875rem; /* Smaller size */
+  font-weight: 400; /* Lighter weight */
+  margin-bottom: 0.5rem;
+}
+
+/* --- Custom Input Fields (Reused from Login) --- */
+.custom-input {
+  background-color: #2F314D; /* Darker background for inputs */
+  border: 1px solid #4A4A6A; /* Border color from design */
+  color: #FFFFFF; /* White text for input values */
+  height: 50px;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out; /* Add transition */
+}
+
+.custom-input::placeholder {
+  color: #9CA3AF; /* Placeholder text color */
+}
+
+.custom-input:focus {
+  background-color: #2F314D; /* Keep background on focus */
+  color: #FFFFFF;
+  border-color: #5D5FEF; /* Accent color on focus */
+  box-shadow: 0 0 0 3px rgba(93, 95, 239, 0.3); /* Slightly softer, larger glow */
+}
+
+/* --- Password Hint Box (New Style) --- */
+.password-hint-box {
+  background-color: #2F314D; /* Same as input background */
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: left;
+}
+
+.hint-title {
+  color: #E2E4EB; /* White-ish label color */
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+.hint-list {
+  list-style-type: none;
+  padding-left: 0;
+  margin-bottom: 0;
+  color: #B0B5D1; /* Lighter grey text */
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* --- New Styles for Professional UI --- */
+
+/* Style for each list item in the password hint box */
+.hint-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.3s ease;
+}
+
+/* Style for a hint that has been successfully validated */
+.hint-list .hint-valid {
+  color: #6CDBA7; /* Green accent color for success */
+}
+
+/* The circle/check indicator next to each hint */
+.validity-indicator {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+  text-align: center;
+  border-radius: 50%;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+/* Indicator style when the hint is invalid (not met) */
+.validity-indicator.invalid {
+  color: #9CA3AF;
+  border: 1px solid #4A4A6A;
+}
+
+/* Indicator style when the hint is valid (met) */
+.validity-indicator.valid {
+  color: #10132A; /* Dark background color */
+  background-color: #6CDBA7; /* Green accent color */
+  border: 1px solid #6CDBA7;
+}
+
+/* --- End of New Styles --- */
+
+
+/* --- Sign Up Button (Same style as Sign In Button) --- */
+.btn-sign-up {
+  background-color: #5D5FEF; 
+  border-color: #5D5FEF;
+  color: #FFFFFF;
+  height: 50px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-sign-up:hover {
+  background-color: #4A4DE0; /* Slightly darker on hover */
+  border-color: #4A4DE0;
+  color: #FFFFFF;
+  transform: translateY(-2px); /* Add a subtle lift */
+  box-shadow: 0 4px 10px rgba(93, 95, 239, 0.2); /* Add a subtle glow */
+}
+
+.btn-sign-up:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.btn-sign-up:disabled {
+  background-color: #4A4A6A;
+  border-color: #4A4A6A;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+
+/* --- OR Separator (Reused from Login) --- */
+.or-separator {
+  margin: 1.5rem 0;
+}
+
+.or-separator .line {
+  flex-grow: 1;
+  height: 1px;
+  background-color: #4A4A6A; /* Line color */
+}
+
+.or-separator .or-text {
+  color: #9CA3AF; /* "or" text color */
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+/* --- Sign In Text and Link (Styled like Login's Sign Up link) --- */
+.signin-text {
+  color: #B0B5D1; /* Softer color */
+  font-size: 0.9rem; /* Slightly smaller */
+}
+
+.signin-link {
+  color: #5D5FEF; /* Green accent color for the link */
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.signin-link:hover {
+  text-decoration: underline;
+  color: #8CEFCC; /* Lighter green on hover */
+}
+
+/* --- Terms and Privacy Policy Text (Reused from Login) --- */
+.terms-privacy-text {
+  color: #8288a3; /* Even softer */
+  font-size: 0.75rem;
+  line-height: 1.4;
+  max-width: 300px; /* Constrain width for better readability */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Style for the main form error message */
+.form-error {
+  background-color: rgba(239, 93, 95, 0.1); /* Light red background */
+  border: 1px solid rgba(239, 93, 95, 0.4);
+  color: #f87171; /* A lighter, more readable red */
+  border-radius: 8px;
+  padding: 0.75rem;
+  font-weight: 500;
+}
+
+@media (max-width: 345px) {
+    .signup-card{
+        max-width: 280px;
+    }
+}
+
+
+@media ((min-width: 346px ) and (max-width: 600px)) {
+
+    
+}
+
+@media (min-width: 601px ) {
+
+   
+}

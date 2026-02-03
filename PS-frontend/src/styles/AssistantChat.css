@@ -1,0 +1,140 @@
+/* Import a font similar to the design */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+
+.chat-container {
+  font-family: 'Nunito', sans-serif;
+  max-width: 450px; /* Typical width for a chat component on a larger screen */
+  margin: auto;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+ 
+.chat-header {
+  border-bottom: 1px solid #3a3a5a;
+}
+
+.chat-body {
+  overflow-y: auto;
+}
+
+/* Custom Scrollbar for a polished look */
+.chat-body::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.chat-body::-webkit-scrollbar-thumb {
+  background: #3a3a5a;
+  border-radius: 3px;
+}
+.chat-body::-webkit-scrollbar-thumb:hover {
+  background: #4a4a6a;
+}
+
+.message-bubble {
+  max-width: 85%;
+  color: #E0E0E0;
+  line-height: 1.5;
+}
+
+.bot-message {
+  background-color: #2C2C3E;
+  border-radius: 20px 20px 20px 5px; /* Speech bubble effect */
+}
+
+.user-message {
+  background-color: #3E3E5B;
+  border-radius: 20px 20px 5px 20px; /* Speech bubble effect */
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #3e3e5b;
+}
+
+.user-avatar {
+  background-color: transparent;
+}
+
+.bot-avatar svg {
+  color: #a0a0b8;
+}
+
+/* Footer and Input Styling */
+.chat-footer .form-control {
+  background-color: #2C2C3E;
+  border: none;
+  color: white;
+  border-radius: 15px;
+  padding: 0.75rem 1.25rem;
+}
+
+.chat-footer .form-control:focus {
+  background-color: #2C2C3E;
+  box-shadow: none;
+  color: white;
+}
+
+.chat-footer .form-control::placeholder {
+  color: #8a8a9e;
+}
+
+/* .chat-footer{
+  position: absolute;
+  bottom: 0px;
+  width: 450px;
+  background-color: #1E1E40;
+
+} */
+
+.send-button {
+  background-color: transparent;
+  border: none;
+  color: #8a8a9e;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -50px; /* Overlap the input field slightly */
+  z-index: 2;
+  transition: color 0.2s ease-in-out;
+}
+
+.send-button:hover,
+.send-button:focus {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Typing Indicator Animation */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  height: 24px; /* Approximate height of text line */
+}
+
+.typing-indicator span {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background-color: #a0a0b8; /* Light grey/purple to match theme */
+  border-radius: 50%;
+  margin-right: 4px;
+  animation: typing 1.4s infinite ease-in-out both;
+}
+
+.typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+.typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes typing {
+  0%, 80%, 100% { transform: scale(0); }
+  40% { transform: scale(1); }
+}

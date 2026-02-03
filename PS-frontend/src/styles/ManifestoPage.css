@@ -1,0 +1,256 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+/* --- Layout --- */
+/* .about-wrapper {
+  font-family: 'Inter', sans-serif;
+  color: #FFFFFF;
+} */
+
+/* --- Typography --- */
+/* .brand-title {
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -1px;
+} */
+/* 
+.text-highlight {
+  background: linear-gradient(90deg, #0088ff, #5d5fef);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 1rem;
+  color: #9CA3AF;
+  max-width: 600px;
+  line-height: 1.6;
+}
+
+.section-title {
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.section-text {
+  font-size: 0.95rem;
+  color: #E2E4EB;
+  line-height: 1.6;
+  opacity: 89%;
+}
+
+.about-navigations{
+    opacity: 100%;
+    font-style: italic;
+    color: #3b82f6;
+} */
+
+/* --- Cards --- */
+/* .mission-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0px 24px 0px 24px;
+}
+
+.feature-card {
+  background: #161834;
+  border: 1px solid #2c2c3a;
+  border-radius: 0px 24px 0px 24px;
+  transition: transform 0.2s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-5px);
+  border-color: #4A4A6A;
+}
+
+.feature-desc {
+  font-size: 0.9rem;
+  color: #9CA3AF;
+  line-height: 1.5;
+  margin: 0;
+} */
+
+/* --- Icons & Indicators --- */
+/* .icon-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: white;
+}
+
+.bg-blue-glow {
+  background: rgba(0, 136, 255, 0.2);
+  color: #0088ff;
+  box-shadow: 0 0 15px rgba(0, 136, 255, 0.2);
+}
+
+.bg-purple-glow {
+  background: rgba(93, 95, 239, 0.2);
+  color: #5d5fef;
+  box-shadow: 0 0 15px rgba(93, 95, 239, 0.2);
+} */
+
+/* Score Dots specifically for About Page */
+/* .score-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.score-dot.echo {
+  background-color: #10b981; 
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+}
+
+.score-dot.collab {
+  background-color: #3b82f6; 
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+}
+
+.text-echo { color: #10b981; }
+.text-collab { color: #3b82f6; }
+
+@media (max-width: 425px) {
+  
+}
+
+@media (min-width: 768px) {
+  .mission-card{
+    height: 300px;
+  }
+} */
+/* #535378 */
+
+
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+/* --- Layout --- */
+.about-wrapper {
+  font-family: 'Inter', sans-serif;
+  color: #FFFFFF;
+  /* Ensure background matches your app theme if not set globally */
+  /* background-color: #0B0C15;  */
+}
+
+/* --- Typography --- */
+.brand-title {
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: -1px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #E2E4EB 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-highlight {
+  background: linear-gradient(90deg, #0088ff, #5d5fef);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: white;
+  opacity: 0.8;
+  max-width: 600px;
+}
+
+.section-title {
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.section-text {
+  font-size: 1rem;
+  color: #E2E4EB;
+  line-height: 1.7;
+  opacity: 0.9;
+}
+
+/* New Class for Feature Mottos */
+.motto-text {
+  font-size: 0.95rem;
+  font-style: italic;
+  color: #5d5fef; /* Purple accent color */
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+/* Decorative line for section headers */
+.section-line {
+  width: 4px;
+  height: 24px;
+  background: #0088ff;
+  border-radius: 2px;
+}
+
+/* --- Cards --- */
+.feature-card {
+  background: #161834;
+  border: 1px solid #2c2c3a;
+  border-radius: 0px 24px 0px 24px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+/* .feature-card:hover {
+  transform: translateY(-5px);
+  border-color: #4A4A6A;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+} */
+
+.feature-desc {
+  font-size: 0.9rem;
+  color: #9CA3AF;
+  line-height: 1.6;
+}
+
+/* --- Outcome Box --- */
+.outcome-box {
+  background: radial-gradient(circle at center, rgba(93, 95, 239, 0.1) 0%, rgba(11, 12, 21, 0) 70%);
+  border-radius: 24px;
+}
+
+/* --- Icons & Indicators --- */
+.bg-dark-subtle {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Score Dots */
+.score-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.score-dot.echo {
+  background-color: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+}
+
+.score-dot.collab {
+  background-color: #3b82f6;
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.4);
+}
+
+.text-echo { color: #10b981; }
+.text-collab { color: #3b82f6; }
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+  .brand-title {
+    font-size: 1.75rem;
+  }
+  .feature-card {
+    padding: 1.5rem !important;
+  }
+}

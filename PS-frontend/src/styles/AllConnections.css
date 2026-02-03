@@ -1,0 +1,114 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* --- Layout --- */
+.all-connections-wrapper {
+  background-color: #10132A; /* Deep Dark Blue Background */
+  font-family: 'Inter', sans-serif;
+  color: #FFFFFF;
+}
+
+/* --- Header --- */
+.back-button-area {
+  color: #F9FAFB;
+  transition: opacity 0.2s;
+}
+
+.back-button-area:hover {
+  opacity: 0.8;
+}
+
+.page-header-title {
+  font-size: 1.25rem;
+  font-weight: 500; /* Slightly lighter weight than main titles usually */
+}
+
+/* --- Section Title --- */
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #FFFFFF;
+}
+
+/* --- Custom Dropdown Styling --- */
+.custom-select-wrapper {
+  position: relative;
+  width: 120px;
+}
+
+.custom-filter-select {
+  background-color: #161834; /* Dark background matching cards */
+  border: 1px solid #FFFFFF; /* White border as seen in screenshot */
+  color: #FFFFFF;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  padding: 0.375rem 0.75rem;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.custom-filter-select:focus {
+  background-color: #161834;
+  border-color: #5D5FEF; /* Blue focus ring */
+  color: #FFFFFF;
+  box-shadow: 0 0 0 0.25rem rgba(93, 95, 239, 0.25);
+}
+
+/* Override default arrow color for dark mode if needed */
+.custom-filter-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+/* --- Connection Card (Reused & Consistent) --- */
+.connection-card {
+  background-color: #161834;
+  border: 1px solid #4A4A6A;
+  border-radius: 20px; /* Highly rounded corners */
+  transition: all 0.2s ease;
+}
+
+.connection-card:hover {
+  background-color: #1F2242;
+  border-color: #5D5FEF;
+}
+
+.avatar-img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+}
+
+.friend-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #FFFFFF;
+}
+
+.friend-message {
+  font-size: 0.85rem;
+  line-height: 1.2;
+}
+
+.text-white {
+  color: #E2E4EB !important;
+}
+
+.text-muted {
+  color: #9CA3AF !important;
+}
+
+/* Right side indicators */
+.status-text {
+  font-size: 0.85rem;
+  color: #FFFFFF;
+}
+
+.badge-count {
+  width: 24px;
+  height: 24px;
+  background-color: #10B981; /* Green */
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 50%;
+  line-height: 1;
+}

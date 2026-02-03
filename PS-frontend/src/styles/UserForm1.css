@@ -1,0 +1,66 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500&display=swap');
+
+:root {
+    --app-bg: #1E1E40;
+    --app-primary-bright: #007BFF;
+    --app-primary-muted: #2A3B68;
+    --app-text-light: #F9FAFB;
+    --app-text-muted: #9CA3AF;
+    --app-divider: #4B5563;
+}
+
+body {
+    background-color: var(--app-bg) !important;
+    color: var(--app-text-light) !important;
+    font-family: 'Inter', sans-serif;
+}
+
+.font-serif-display {
+    font-family: 'Playfair Display', serif;
+}
+
+.btn-app-bright {
+    background-color: #0088FF;
+    color: white;
+    height: 44px;
+    width: 150px;
+    border-radius: 0.75rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.btn-app-bright:hover {
+    background-color: #0069D9;
+    border-color: #0062CC;
+    color: white;
+}
+
+.btn-app-muted {
+    background-color: var(--app-primary-muted);
+    border-color: var(--app-primary-muted);
+    color: white;
+    height: 44px;
+    width: 150px;
+    border-radius: 0.75rem;
+    font-weight: 500;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.btn-app-muted:hover {
+    background-color: #384d8a;
+    border-color: #384d8a;
+    color: white;
+}
+
+.divider-line {
+    flex-grow: 1;
+    border: none;
+    border-top: 1px dashed white;
+}
+
+.text-app-muted {
+    font-family: Nunito;
+    font-size: 16px;
+    opacity: 90%;
+}

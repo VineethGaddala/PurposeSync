@@ -1,0 +1,164 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* --- Layout --- */
+.explore-container-wrapper {
+  /* background-color: #1A1D38;  */
+  font-family: 'Inter', sans-serif;
+  color: #FFFFFF;
+  overflow-x: hidden;
+}
+
+/* --- Sheet Handle Visual --- */
+.sheet-handle {
+  width: 40px;
+  height: 4px;
+  background-color: #4A4A6A;
+  border-radius: 4px;
+}
+
+/* --- Typography --- */
+.explore-title {
+  font-size: 1.3rem; /* Serif-like elegance in the screenshot */
+  font-family: ' Inter', sans-serif; /* Or 'Playfair Display' if using serif */
+  font-weight: 500;
+  color: #FFFFFF;
+  opacity: 0.8;
+}
+
+/* --- Filter Dropdown (Reused) --- */
+.custom-select-wrapper {
+  position: relative;
+  width: 120px;
+}
+
+.custom-filter-select {
+  background-color: #161834; 
+  border: 1px solid #FFFFFF; 
+  color: #FFFFFF;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.6rem;
+  box-shadow: none;
+}
+
+.custom-filter-select:focus {
+  background-color: #161834;
+  border-color: #5D5FEF;
+  color: #FFFFFF;
+  box-shadow: 0 0 0 0.2rem rgba(93, 95, 239, 0.25);
+}
+
+.custom-filter-select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+/* --- Explore Card --- */
+.explore-card {
+  border: 2px solid transparent; /* Create space for the gradient border */
+  background: linear-gradient(#161834, #161834) padding-box,
+    linear-gradient(to bottom, #2C2C3A 59%, #7979A0 100%) border-box;
+  border-radius: 16px; /* Highly rounded corners per screenshot */
+  transition: all 0.2s ease;
+  height: 60px;
+}
+
+/* .explore-card:hover {
+  background-color: #1F2242;
+  border-color: #5D5FEF;
+} */
+
+.explore-card .avatar-img {
+  width: 45px;
+  height: 45px;
+  object-fit: cover; /* Use cover to ensure the image fills the space, cropping if necessary */
+  border: none;
+  /* Reset vertical-align from bootstrap's reboot to prevent layout issues in flex containers */
+  vertical-align: baseline;
+}
+
+/* --- Status Dots --- */
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-green { background-color: #22C55E; box-shadow: 0 0 4px #22C55E; }
+.status-orange { background-color: #F59E0B; box-shadow: 0 0 4px #F59E0B; }
+.status-blue { background-color: #3B82F6; box-shadow: 0 0 4px #3B82F6; }
+
+/* --- Text Styles --- */
+.explore-card .user-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #E2E4EB;
+}
+
+.sync-score-text {
+  font-size: 0.7rem;
+  color: #9CA3AF; /* Muted grey label */
+  white-space: nowrap;
+}
+
+.score-val {
+  color: #FFFFFF; /* Highlight the percentage */
+  font-weight: 600;
+}
+
+/* --- Connect Button --- */
+.btn-connect-sm {
+  background-color: #007BFF; /* Bright Blue */
+  border: none;
+  border-radius: 20px; /* Pill shape/Rounded */
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 16px;
+  transition: background-color 0.2s;
+}
+
+.btn-connect-sm:hover {
+  background-color: #0056b3;
+}
+
+.btn-requested-sm,
+.btn-chat-sm {
+  border: 1px solid #4A4A6A;
+  background-color: transparent;
+  border-radius: 20px;
+  color: #9CA3AF;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 16px;
+  cursor: not-allowed;
+}
+
+.btn-chat-sm {
+  cursor: pointer;
+  color: #E2E4EB;
+  border-color: #3B82F6;
+  transition: background-color 0.2s;
+}
+
+.btn-chat-sm:hover {
+  background-color: rgba(59, 130, 246, 0.2);
+}
+
+.theme-resonance{
+  border-color: #10b98184;
+}
+
+.theme-harmony{
+  border-color: #3b83f6a4;
+}
+
+/* --- Responsive Tweak --- */
+/* On very small screens, ensure username truncates to show sync score */
+@media (max-width: 380px) {
+  .user-name {
+    /* This gives the username a maximum width, allowing the
+       text-truncate class to work and show an ellipsis. */
+    max-width: 60px; /* Adjust if necessary */
+  }
+}

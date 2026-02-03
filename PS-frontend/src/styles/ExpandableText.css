@@ -1,0 +1,24 @@
+.expandable-content {
+  max-height: 0;
+  overflow: hidden;
+  /* Adjust the transition speed to your liking */
+  transition: max-height 0.4s ease-in-out;
+}
+
+.expandable-content.expanded {
+  /* This value should be larger than the content's maximum possible height */
+  max-height: 200px;
+}
+
+.read-more-link {
+  display: inline-block;
+  margin-top: 1rem;
+  font-weight: 500;
+  color: white; /* Or your app's primary color */
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.read-more-link:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,64 @@
+/* Using the same font for consistency */
+/* @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap'); */
+
+.traits-container {
+  /* background-color: #1E1E2D;  */
+  font-family: 'Nunito', sans-serif;
+  color: #E0E0E0;
+  max-width: 450px;
+  /* margin: auto; */
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.traits-header {
+  color: white;
+}
+.traits-header h4{
+  font-family: Poppins, sans-serif;
+
+}
+
+.traits-body p{
+  opacity: 80%;
+}
+.traits-body div{
+  font-family: Nunito, sans-serif;
+  font-size: 16px;
+}
+.trait-item {
+  background: linear-gradient( #2C2C3A 59%, #7979A0 100%);
+  padding: 1px;
+  border-radius: 16px;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.trait-item div{
+    border-radius: 16px;
+}
+
+.trait-item:hover {
+  background-color: #35354a;
+}
+
+.trait-name {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.know-button {
+  background-color: #007BFF;
+  color: white;
+  font-weight: bold;
+  border-radius: 20px;
+  padding: 0.3rem 1.2rem;
+  border: none;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease;
+}
+
+.know-button:hover,
+.know-button:focus {
+  background-color: #0056b3;
+  color: white;
+  box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+}

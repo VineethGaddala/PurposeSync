@@ -1,0 +1,82 @@
+const jyotish = require('jyotish-calculations');
+
+const planetPositions = jyotish.grahas.calculatePositions(
+  new Date('1990-01-01T06:45:15Z'), // Year, month, day, hour, minute, second in [[[***UTC***]]]
+  { latitude: 17.385, longitude: 78.4867, altitude: 0 } // Hyderabad
+);
+// The function considers the exact minute and second for all calculations
+console.log(planetPositions);
+
+/**
+ * Calculates which Bhava (House) a planet belongs to.
+ * * @param {number} planetDegree - The longitude of the planet (0 to 360).
+ * @param {Array} houseCusps - Array of 12 start degrees for houses [H1_start, H2_start, ...].
+ * @returns {number} The House Number (1-12)
+ */
+function getBhavaPlacement(planetDegree, houseCusps) {
+    // We loop through all 12 houses to find the match
+    for (let i = 0; i < 12; i++) {
+        let currentHouseStart = houseCusps[i];
+        // The next house's start is the current house's end
+        let currentHouseEnd = houseCusps[(i + 1) % 12]; 
+        
+        // Case A: Normal House (e.g., Starts 10°, Ends 40°)
+        if (currentHouseEnd > currentHouseStart) {
+            if (planetDegree >= currentHouseStart && planetDegree < currentHouseEnd) {
+                return i + 1; // Found it! (Return 1-based index)
+            }
+        } 
+        // Case B: The "Wrap Around" House (e.g., Starts 350°, Ends 20°)
+        else {
+            if (planetDegree >= currentHouseStart || planetDegree < currentHouseEnd) {
+                return i + 1; // Found it!
+            }
+        }
+    }
+    return -1; // Error: Should never happen if degrees are valid
+}
+
+// --- Usage Example with Dummy Data from Package ---
+
+// 1. Imagine 'jyotish-calculations' gave you these cusps (Start degrees):
+// House 1 starts at 355°, House 2 at 25°, etc.
+const cuspsFromPackage = [355.0, 25.0, 55.0, 85.0, 115.0, 145.0, 175.0, 205.0, 235.0, 265.0, 295.0, 325.0];
+
+// 2. Imagine 'jyotish-calculations' gave you Sun at 10° (Aries)
+const sunLongitude = 10.0;
+
+// 3. Run the function
+const bhavaNumber = getBhavaPlacement(sunLongitude, cuspsFromPackage);
+
+console.log(`Sun Position: ${sunLongitude}°`);
+console.log(`House 1 Start: ${cuspsFromPackage[0]}°`);
+console.log(`House 2 Start: ${cuspsFromPackage[1]}°`);
+console.log(`Result: Sun is in Bhava House ${bhavaNumber}`); 
+// Output will be: "Sun is in Bhava House 1" (Because 10 is between 355 and 25 in the circle)
+
+
+
+
+
+
+
+
+
+
+
+
+***** How to Verify (The "Sanity Check")
+Since you are in the development phase, run this simple test immediately to confirm if the package is actually using Lahiri.
+
+Calculate the Sun's position for January 1, 2024.
+
+Compare the output longitude (degrees) with these reference values:
+System,Expected Longitude (Sun),Notes
+Tropical (Default),~280° 44' (Capricorn),❌ Wrong (Western)
+Lahiri (Vedic),~256° 32' (Sagittarius),✅ Correct
+Fagan/Bradley,~257° 25',❌ Wrong (~1° off)
+Raman,~255° 08',❌ Wrong (~1.5° off) *****
+
+
+
+

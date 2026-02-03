@@ -1,0 +1,136 @@
+/* Import font (consistent with previous steps) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+/* --- Base Layout --- */
+.success-container-wrapper {
+  background-color: #10132A; /* Consistent Dark Background */
+  font-family: 'Inter', sans-serif;
+  color: #F9FAFB;
+}
+
+/* --- Card Styling --- */
+.success-card {
+  background-color: #1A1D38; /* Consistent Card Background */
+  border-radius: 24px;
+  max-width: 400px;
+  width: 90%; /* Responsive width */
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  /* Center the card content */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* --- Typography --- */
+.success-title {
+  color: #FFFFFF;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.success-message {
+  color: #B0B5D1; /* Soft grey for subtitle */
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* --- Button Styling --- */
+.btn-done {
+  background-color: #5D5FEF; /* Consistent Primary Accent */
+  border-color: #5D5FEF;
+  color: #FFFFFF;
+  height: 50px;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-done:hover {
+  background-color: #4A4DE0;
+  border-color: #4A4DE0;
+  transform: translateY(-2px); /* Slight lift on hover */
+}
+
+/* --- Animation: Card Entrance --- */
+.fade-in-up {
+  animation: fadeInUp 0.6s ease-out forwards;
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- Animation: Checkmark SVG --- */
+.checkmark-container {
+  width: 80px;
+  height: 80px;
+}
+
+.checkmark-svg {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: block;
+  stroke-width: 3; /* Thickness of the white check */
+  stroke: #fff;
+  stroke-miterlimit: 10;
+  box-shadow: inset 0px 0px 0px #22C55E; /* Initial shadow */
+  animation: fillGreen .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+}
+
+/* The circle outline */
+.checkmark-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  stroke-width: 2;
+  stroke-miterlimit: 10;
+  stroke: #22C55E; /* The Green Color */
+  fill: none;
+  animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+}
+
+/* The check mark stroke */
+.checkmark-check {
+  transform-origin: 50% 50%;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+}
+
+/* --- Keyframes for Checkmark --- */
+
+/* Draws the lines */
+@keyframes stroke {
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Scales the checkmark for a 'pop' effect */
+@keyframes scale {
+  0%, 100% {
+    transform: none;
+  }
+  50% {
+    transform: scale3d(1.1, 1.1, 1);
+  }
+}
+
+/* Fills the circle with green */
+@keyframes fillGreen {
+  100% {
+    box-shadow: inset 0px 0px 0px 50px #22C55E;
+  }
+}
+
+@media (max-width: 600px) {
+  .btn-done{
+    font-size: 14px;
+  }
+}

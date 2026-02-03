@@ -1,0 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+/* --- Layout --- */
+.notifications-container-wrapper {
+  background-color: #10132A; /* Consistent Deep Dark Blue */
+  font-family: 'Inter', sans-serif;
+  color: #FFFFFF;
+}
+
+/* --- Typography & Headers --- */
+.page-header-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: #F9FAFB;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #9CA3AF;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.user-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #FFFFFF;
+  width: 100%;
+}
+
+.time-text {
+  font-size: 0.75rem;
+}
+
+/* --- Card Styling --- */
+.notification-card {
+  background-color: #161834;
+  border: 1px solid #4A4A6A;
+  border-radius: 20px;
+  transition: background-color 0.2s;
+}
+
+.notification-card:hover {
+  background-color: #1F2242;
+}
+
+.avatar-img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+}
+
+/* --- Buttons --- */
+
+/* Shared Button Styles */
+.btn-accept, .btn-reject, .btn-chat {
+  border-radius: 12px; /* Slightly softer corners for buttons */
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 0;
+  transition: all 0.2s ease;
+}
+
+/* Accept Button (Primary Blue) */
+.btn-accept {
+  background-color: #007BFF;
+  border: 1px solid #007BFF;
+  color: #FFFFFF;
+}
+
+.btn-accept:hover {
+  background-color: #0056b3;
+  color: #FFFFFF;
+}
+
+/* Reject Button (Outline / Dark) */
+.btn-reject {
+  background-color: transparent;
+  border: 1px solid #4A4A6A;
+  color: #9CA3AF; /* Muted text */
+}
+
+.btn-reject:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+/* Chat Button (Green - Indicates Success/Go) */
+.btn-chat {
+  background-color: #10B981; /* Success Green */
+  border: 1px solid #10B981;
+  color: #FFFFFF;
+}
+
+.btn-chat:hover {
+  background-color: #059669;
+  color: #FFFFFF;
+}
+
+/* --- Status Badges --- */
+.badge-accepted {
+  font-size: 0.75rem;
+  color: #10B981;
+  font-weight: 500;
+}
+
+.badge-rejected {
+  font-size: 0.75rem;
+  color: #EF4444; /* Red */
+  font-weight: 500;
+}

@@ -1,0 +1,47 @@
+1.[ Done ] add note in deepdive: the AI can't access the previous/recent queries or responses.
+[need to add summary section in deep dive, which is sent to ai on every request to track the user flow & queries]
+
+
+10.[ Done ] adjust the roundness of deepdive buttons as similar to Bonus button.
+
+6.[ no need to change it ]check whether the user with basic/completed status can access the deepdive. if yes, deny access using jwt token value (profileStatus) in FE.
+
+9. [ Done ] set the 100 circle animation for profile completion.
+
+**can add a feature , where if two users are ready/plannig to collab, we provide a detailed report about their collab regarding strenghts, negatives, (compatibility), work & ethics, both persons' purposes, any karmic bond exist?, etc.
+
+update the deep_dive_chat table's user_id as Foreignkey reference with users.
+
+4.[ Done ] update the profile mechanism (profile_pic) using cloud.
+
+7.[ Done ] add phase (e.g., growth phase) in profile, explore and friends pages
+
+**add info button for all neccessary pages to guide the users.(how this page/feature helps/works)
+
+**add tag meaning page that contains all the tags and thier meanings of a profile at a place.
+
+8.check whether the profile is updated to profiles table only after the user generates the stroymode(tags).
+
+11.[ Done ] bug in friends page that shows existing friends. shows connect button for already connected friend.
+
+3.[ Done ] change the userid formats from int to uuid of tables responsible for profile view and chat.
+
+5.[ Done ] Unread Badges in chat feature (profile cards). + global online status of users (home, friends, communities ...).
+
+2.[ Done ]The Consistency Check
+Goal: Ensure the AI doesn't "hallucinate" different tags.
+🔲 Tag Locking
+[done by looping the ai's decision for 3 times and getting the final consistent output]
+
+
+
+## FRONT END REFINEMENTS
+profile  [ Done ]
+signup [ Done ]
+login [ Done ]
+userInput2 [ Done ]
+default profile-pic [ Done ]
+About page [ Done ] 
+100% circle animation [ Done ]
+google analytics - generally implemented after deployment.
+notifications [ Done ]

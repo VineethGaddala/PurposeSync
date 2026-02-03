@@ -1,0 +1,80 @@
+/* @font-face {
+  font-family: 'Nunito';
+  src: url('../assets/fonts/Nunito/Nunito-VariableFont_wght.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/Inter/Inter-VariableFont_opsz,wght.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal; 
+}
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('../assets/fonts/Playfair_Display/PlayfairDisplay-VariableFont_wght.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+} */
+
+.crd-bdy {
+  background: linear-gradient( #2C2C3A 70%, #535378 100%);
+    border-radius: 16px;
+    border: 3px solid rgb(142, 142, 147, 0.3);
+    /* stroke: #8e8e93; */
+}
+
+.crd-bdy h5{
+    font-family: Playfair Display, serif;
+    font-weight: 500;
+    font-size: 18px;
+    background-color: transparent;
+    color: white;
+}
+
+#deep-dive-btn {
+  background-color: #8b80c7;
+  border-radius: 16px;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.crd-bdy p{
+    font-family: Nunito, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    background-color: transparent;
+    color: white;
+}
+.crd-bdy div{
+    font-family: Nunito, sans-serif;
+    font-size: 16px;
+    background-color: transparent;
+}
+#view-more-btn{
+    font-family: Nunito, sans-serif;
+    font-size: 16px;
+    color: white;
+    opacity: 90%;
+}
+
+#bonus-button {
+  background-color: #8b80c7; /*Lighter purple for the active tab */
+  /* background-color: #007BFF; */
+  border-color: #8b80c7;
+  color: #FFFFFF;
+  padding: 10px 30px;
+  border-radius: 25px;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif; /* A modern, clean font */
+  /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); */
+}
+
+
+.swot-sub-heading{
+    font-family: Nunito, sans-serif;
+    font-size: 16px;
+    background-color: transparent;
+}
+

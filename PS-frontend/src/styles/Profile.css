@@ -1,0 +1,130 @@
+*{
+  padding: 0;
+  margin: 0;
+}
+#profile-header-left{
+    width: 100%;
+}
+#userdtl-description{
+    opacity: 0.8;
+}
+
+#user_details-btn {
+  font-family: Nunito, sans-serif;
+  font-weight: bold;
+  /* letter-spacing: 1px; */
+  height: 44px;
+  width: 95%;
+  background: linear-gradient(90deg, #9b8cf7 0%, #7f6edc 100%);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 0.5rem 1.5rem;
+  box-shadow: 0 6px 18px rgba(155, 140, 247, 0.2), 0 1.5px 4px rgba(0,0,0,0.08);
+  transition: transform 0.2s cubic-bezier(.4,0,.2,1), box-shadow 0.2s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+#user_details-btn::after {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(255,255,255,0.08);
+  opacity: 0;
+  transition: opacity 0.3s;
+  border-radius: 12px;
+}
+
+#user_details-btn:hover {
+  transform: translateY(-2px) scale(1.01);
+  box-shadow: 0 10px 24px rgba(155, 140, 247, 0.25), 0 2px 8px rgba(0,0,0,0.12);
+}
+
+#user_details-btn:hover::after {
+  opacity: 1;
+}
+
+#icon_bg{
+  background-color: rgb(255, 255, 255, 0.0);
+}
+
+#user-username{
+  font-size: 12px;
+  font-style: italic;
+  width: 100%;
+  opacity: 70%;
+}
+
+#user-name {
+  font-family: Nunito, sans-serif;
+  font-size: 16px;
+  opacity: 100%;
+
+  font-style: semibold;
+  margin-bottom: 0;
+}
+
+#user-occupation{
+  font-family: Nunito, sans-serif;
+  font-size: 14px;
+  /* opacity: 80%; */
+
+}
+
+#user-phase{
+  font-family: Nunito, sans-serif;
+  font-size: 14px;
+}
+
+.user-sync-score{
+  font-family: Nunito, sans-serif;
+  font-size: 14px;
+  /* Use RGBA for text transparency to not affect children */
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Style the span inside directly */
+.user-sync-score span {
+  /* font-weight: 600;  */
+  color: rgba(255, 255, 255, 1); /* Make the number fully opaque white */
+}
+
+#user-connections {
+  font-family: Nunito, sans-serif;
+  font-size: 14px;
+}
+
+/* Add this to your existing CSS */
+.bio-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 2; /* Show only 2 lines */
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  /* text-overflow: ellipsis; */
+}
+
+#PersonalityTraits{
+  font-family: Poppins, sans-serif;
+  font-weight: 600;
+}
+
+.traitText {
+  font-family: Poppins, sans-serif;
+  font-size: 12px;
+  background-color: #514D72; /* Dark purple background from reference */
+  border-radius: 20px; /* Fully rounded corners */
+  padding: 5px 8px;
+  border: 1px solid #D4C3F2;
+  /* color: red; */
+}
+
+.TraitSection{
+  font-family: Nunito, sans-serif;
+  width: 100%;
+
+  font-weight: 600;
+}
