@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/index.css'
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -25,13 +25,18 @@ import NotificationsPage from './pages/NotificationsPage.jsx';
 import UserChatComponent from './pages/UserChat.jsx';
 import ManifestoPage from './pages/ManifestoPage.jsx';
 
-const AppLayout = () => (
-  <SocketProvider>
-    <NotificationsProvider>
-      <Outlet />
-    </NotificationsProvider>
-  </SocketProvider>
-);
+import PWAInstallPrompt from './components/PWAInstallPrompt.jsx';
+
+const AppLayout = () => {
+  return (
+    <SocketProvider>
+      <NotificationsProvider>
+        {/* <PWAInstallPrompt /> for suggesting the install to user*/} 
+        <Outlet />
+      </NotificationsProvider>
+    </SocketProvider>
+  );
+};
 
 let allRoutes = createBrowserRouter([
   {
@@ -101,14 +106,6 @@ let allRoutes = createBrowserRouter([
           </ProtectedRoute>
         ),
       },
-      // {
-      //   path: "/user/freinds/allConnections",
-      //   element: (
-      //     <ProtectedRoute>
-      //       <AllConnections />
-      //     </ProtectedRoute>
-      //   ),
-      // },
       {
         path: "/user/Explore",
         element: (
@@ -181,10 +178,13 @@ let allRoutes = createBrowserRouter([
   }
 ]);
 
-createRoot(document.getElementById('root')).render(
-  // <StrictMode>
+const container = document.getElementById('root');
+// Create the root once and reuse it to avoid "createRoot on an already passed container" warnings
+if (!window.__PS_ROOT) {
+  window.__PS_ROOT = createRoot(container);
+}
+window.__PS_ROOT.render(
   <PWAInstallProvider>
     <RouterProvider router={allRoutes} />
   </PWAInstallProvider>
-  // </StrictMode>,
-)
+);

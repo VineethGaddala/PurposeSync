@@ -1,0 +1,59 @@
+.pwa-install-prompt-wrapper {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1050;
+  width: 90%;
+  max-width: 400px;
+  animation: slide-up 0.5s ease-out forwards;
+}
+
+.pwa-install-prompt {
+  background-color: #1e1e2e;
+  color: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  border: 1px solid #3a3a5a;
+  overflow: hidden;
+}
+
+.pwa-install-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  background-color: #2c2c3e;
+}
+
+.pwa-install-header h5 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.pwa-install-body {
+  padding: 1rem;
+  text-align: center;
+}
+
+.pwa-install-body p {
+  margin-bottom: 1rem;
+  color: #e0e0e0;
+}
+
+.pwa-install-body .btn-primary {
+  background-color: #7f6edc;
+  border-color: #7f6edc;
+  width: 100%;
+}
+
+@keyframes slide-up {
+  from {
+    transform: translate(-50%, 100px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(-50%, 0);
+    opacity: 1;
+  }
+}

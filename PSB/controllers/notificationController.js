@@ -85,4 +85,60 @@ const sendNotificationToUser = async (targetUserId, payload) => {
     }
 };
 
-module.exports = { subscribeUser, sendNotificationToUser };
+// --- ROUTE 2: Admin Broadcast (POST /api/notifications/broadcast) ---
+const sendBroadcast = async (req, res) => {
+    // 1. SECURITY CHECK (Crucial!)
+    // Check for a secret key in headers to prevent hackers from spamming your users.
+    const adminKey = req.headers['x-admin-key'];
+    if (adminKey !== process.env.ADMIN_SECRET_KEY) {
+        return res.status(403).json({ error: 'Unauthorized: Admin access only' });
+    }
+
+    const { title, body, url } = req.body;
+
+    if (!title || !body) {
+        return res.status(400).json({ error: 'Title and body are required for a broadcast.' });
+    }
+
+    try {
+        // 2. Fetch ALL subscriptions from the model
+        // In a huge app (10k+ users), you would use pagination/batches here.
+        const subscriptions = await NotificationModel.getAllSubscriptions();
+
+        if (subscriptions.length === 0) {
+            return res.json({ success: true, message: 'No devices to send notifications to.' });
+        }
+
+        console.log(`Starting broadcast to ${subscriptions.length} devices...`);
+
+        const payload = JSON.stringify({ title, body, url: url || '/' });
+
+        // 3. Send to everyone
+        const promises = subscriptions.map(sub => {
+            const pushConfig = {
+                endpoint: sub.endpoint,
+                keys: { p256dh: sub.p256dh, auth: sub.auth }
+            };
+
+            return webPush.sendNotification(pushConfig, payload)
+                .catch(async (err) => {
+                    // Clean up dead tokens
+                    if (err.statusCode === 410 || err.statusCode === 404) {
+                        await NotificationModel.deleteSubscriptionByEndpoint(sub.endpoint);
+                    } else {
+                        console.error(`Push Error for endpoint ${sub.endpoint}:`, err.message);
+                    }
+                });
+        });
+
+        await Promise.all(promises);
+
+        res.json({ success: true, message: `Notification sent to ${subscriptions.length} devices.` });
+
+    } catch (err) {
+        console.error('Broadcast Error:', err);
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+};
+
+module.exports = { subscribeUser, sendNotificationToUser, sendBroadcast };

@@ -41,6 +41,15 @@ const NotificationModel = {
     },
 
     /**
+     * Retrieves all push subscriptions from the database.
+     * @returns {Promise<Array<object>>} - A promise that resolves to an array of all subscription objects.
+     */
+    async getAllSubscriptions() {
+        const result = await pool.query('SELECT * FROM push_subscriptions');
+        return result.rows;
+    },
+
+    /**
      * Deletes a push subscription by its endpoint.
      * This is used for cleanup when a subscription is no longer valid.
      * @param {string} endpoint - The endpoint URL of the subscription to delete.

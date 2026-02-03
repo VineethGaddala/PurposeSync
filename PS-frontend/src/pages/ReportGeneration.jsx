@@ -100,7 +100,7 @@ export default function ReportGeneration() {
           <>
             <GeneratingSpinner />
             <h2 className="status-title">Generating Your Insights</h2>
-            <p className="status-message">This may take a moment. We're analyzing your profile to create a personalized report.</p>
+            <p className="status-message">This may take a minute. We're analyzing your profile to create a personalized report.</p>
           </>
         );
       case 'success':
