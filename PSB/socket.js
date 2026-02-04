@@ -62,7 +62,7 @@ const initializeSocket = (io) => {
     socket.on('send_message', async ({ recipientId, content }, callback) => {
       // Basic Validation
       if (!recipientId || !content) {
-        return callback({ error: "Missing recipient or content" });
+        return callback(null, { success: false, error: "Missing recipient or content" });
       }
 
       try {
@@ -102,7 +102,7 @@ const initializeSocket = (io) => {
       } catch (err) {
         console.error("Error sending message:", err);
         // Acknowledge Failure
-        callback({ error: "Database error" });
+        callback(null, { success: false, error: "Database error while sending message." });
       }
     });
     // ============================================================
