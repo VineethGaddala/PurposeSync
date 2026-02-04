@@ -1,4 +1,5 @@
 const db = require('./utilities/db'); // Ensure this path is correct
+const { sendNotificationToUser } = require('./controllers/notificationController');
 
 const initializeSocket = (io) => {
   io.on('connection', (socket) => {
@@ -15,6 +16,15 @@ const initializeSocket = (io) => {
 
     // 2. Broadcast online status
     socket.broadcast.emit('user_online', { userId: authenticatedUserId });
+
+    // Listen for when a user opens a specific chat window
+    socket.on('active_chat_open', ({ otherUserId }) => {
+        socket.activeChatWith = String(otherUserId);
+    });
+
+    socket.on('active_chat_close', () => {
+        socket.activeChatWith = null;
+    });
 
     // 3. Typing Events
     socket.on('typing', ({ recipientId }) => {
@@ -53,15 +63,15 @@ const initializeSocket = (io) => {
       }
     });
 
-    // ============================================================
-    // 👇 THIS IS THE MISSING PART YOU NEED TO ADD 👇
-    // ============================================================
     
     // 5. Handle Sending Messages
     socket.on('send_message', async ({ recipientId, content }, callback) => {
       // Basic Validation
       if (!recipientId || !content) {
-        return callback({ error: "Missing recipient or content" });
+        if (typeof callback === 'function') {
+          callback({ success: false, error: "Missing recipient or content" });
+        }
+        return;
       }
 
       try {
@@ -81,20 +91,46 @@ const initializeSocket = (io) => {
         // We emit to the room named after the Recipient's ID
         socket.to(String(recipientId)).emit('receive_message', savedMessage);
 
-        // C. Acknowledge to Sender (Triggers the callback in UserChat.jsx)
-        // We pass null for the error, and the success object as the response
-        callback(null, { success: true, message: savedMessage });
+        // C. Send Push Notification if recipient is not in the chat
+        const recipientSockets = await io.in(String(recipientId)).fetchSockets();
+        const isRecipientInChat = recipientSockets.some(
+            sock => sock.activeChatWith === String(authenticatedUserId)
+        );
+
+        if (!isRecipientInChat) {
+            // Get sender's name for the notification
+            const senderProfileResult = await client.query(
+                `SELECT fullname, username FROM profiles WHERE userId = $1`,
+                [authenticatedUserId]
+            );
+            const senderName = senderProfileResult.rows[0]?.fullname || senderProfileResult.rows[0]?.username || 'A user';
+
+            const notificationPayload = {
+                title: `New message from ${senderName}`,
+                body: content.length > 100 ? `${content.substring(0, 97)}...` : content,
+                // The URL should lead the recipient to the chat with the sender
+                url: `/user/chat/${authenticatedUserId}`
+            };
+
+            // Fire-and-forget, don't await this as it shouldn't block the response
+            sendNotificationToUser(recipientId, notificationPayload);
+        }
+
+        // D. Acknowledge to Sender
+        if (typeof callback === 'function') {
+          callback({ success: true, message: savedMessage });
+        }
 
       } catch (err) {
         console.error("Error sending message:", err);
         // Acknowledge Failure
-        callback({ error: "Database error" });
+        if (typeof callback === 'function') callback({ success: false, error: "Database error" });
       }
     });
-    // ============================================================
 
     // 6. Disconnect
     socket.on('disconnect', () => {
+      socket.activeChatWith = null; // Clean up active chat state
       setTimeout(() => {
         const room = io.sockets.adapter.rooms.get(String(authenticatedUserId));
         if (!room || room.size === 0) {

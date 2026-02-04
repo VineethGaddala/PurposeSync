@@ -89,6 +89,11 @@ const UserChatComponent = () => {
   useEffect(() => {
     if (!socket) return;
 
+    // Let the server know which chat is active to prevent self-push-notifications
+    if (userId) {
+        socket.emit('active_chat_open', { otherUserId: userId });
+    }
+
     // A. Define Listeners specific to this chat window
     const handleReceiveMessage = (newMsg) => {
       // Only add the message if it's from the user we are currently chatting with
@@ -122,12 +127,14 @@ const UserChatComponent = () => {
     socket.on('user_typing', handleTyping);
     socket.on('user_stopped_typing', handleStopTyping);
 
-    // C. Cleanup: Detach these specific listeners when the component unmounts
+    // C. Cleanup: Detach listeners and notify server on unmount
     // or when the user navigates to a different chat.
     return () => {
       socket.off('receive_message', handleReceiveMessage);
       socket.off('user_typing', handleTyping);
       socket.off('user_stopped_typing', handleStopTyping);
+      // Let the server know the chat window is no longer active
+      socket.emit('active_chat_close');
     };
   }, [socket, userId]); // Re-run if the socket connection or the chat partner changes
 

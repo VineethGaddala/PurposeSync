@@ -2,13 +2,34 @@ import React, { createContext, useState, useContext, useEffect, useCallback } fr
 import api from '../api';
 import { useSocket } from './SocketContext';
 
+// Helper function to convert VAPID key for push subscriptions
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
 const NotificationsContext = createContext({
+  // In-app notifications (e.g., friend requests)
   notifications: [],
   newNotificationCount: 0,
   loading: true,
   error: null,
   clearNewNotificationCount: () => {},
   fetchNotifications: () => Promise.resolve(),
+
+  // Push notifications
+  pushPermissionStatus: 'default',
+  isSubscribed: false,
+  pushLoading: true,
+  showPushPrompt: false,
+  subscribeToPush: () => Promise.resolve(),
+  unsubscribeFromPush: () => Promise.resolve(),
 });
 
 export function useNotifications() {
@@ -16,12 +37,20 @@ export function useNotifications() {
 }
 
 export function NotificationsProvider({ children }) {
+  // --- State for In-App Notifications ---
   const [notifications, setNotifications] = useState([]);
   const [newNotificationCount, setNewNotificationCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { socket } = useSocket();
 
+  // --- State for Push Notifications ---
+  const [pushPermissionStatus, setPushPermissionStatus] = useState('default');
+  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [pushLoading, setPushLoading] = useState(true);
+  const [showPushPrompt, setShowPushPrompt] = useState(false);
+
+  // --- Logic for In-App Notifications ---
   const fetchNotifications = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -72,7 +101,116 @@ export function NotificationsProvider({ children }) {
     setNewNotificationCount(0);
   }, []);
 
-  const value = { notifications, newNotificationCount, fetchNotifications, loading, error, clearNewNotificationCount };
+  // --- Logic for Push Notifications ---
+
+  // 1. Check initial subscription and permission status
+  useEffect(() => {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      console.warn('Push messaging is not supported');
+      setPushPermissionStatus('unsupported');
+      setPushLoading(false);
+      return;
+    }
+
+    // Set initial permission status
+    setPushPermissionStatus(Notification.permission);
+
+    // Check for existing subscription
+    navigator.serviceWorker.ready.then(registration => {
+      registration.pushManager.getSubscription().then(subscription => {
+        if (subscription) {
+          setIsSubscribed(true);
+        }
+        setPushLoading(false);
+      });
+    });
+
+    // If permission hasn't been asked, show a prompt after a delay
+    if (Notification.permission === 'default') {
+      const timer = setTimeout(() => {
+        // Only show prompt if not already granted/denied and not subscribed
+        if (Notification.permission === 'default' && !isSubscribed) {
+          setShowPushPrompt(true);
+        }
+      }, 5000); // Show after 5 seconds
+      return () => clearTimeout(timer);
+    }
+  }, [isSubscribed]);
+
+  // 2. Function to subscribe the user
+  const subscribeToPush = useCallback(async () => {
+    if (pushPermissionStatus !== 'default' && pushPermissionStatus !== 'granted') {
+        console.log('Push permission was not default or granted, it was:', pushPermissionStatus);
+        // This could be where you show a help modal on how to re-enable notifications
+        return;
+    }
+    setPushLoading(true);
+
+    try {
+        const permission = await Notification.requestPermission();
+        setPushPermissionStatus(permission);
+
+        if (permission === 'granted') {
+            setShowPushPrompt(false);
+            const registration = await navigator.serviceWorker.ready;
+            let subscription = await registration.pushManager.getSubscription();
+
+            if (!subscription) {
+                const vapidPublicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+                if (!vapidPublicKey) {
+                    console.error('VITE_VAPID_PUBLIC_KEY is not defined in your .env file.');
+                    throw new Error('VAPID public key is not configured.');
+                }
+                const applicationServerKey = urlBase64ToUint8Array(vapidPublicKey);
+                subscription = await registration.pushManager.subscribe({
+                    userVisibleOnly: true,
+                    applicationServerKey,
+                });
+            }
+            
+            await api.post('/notifications/subscribe', { subscription });
+            setIsSubscribed(true);
+            console.log('User is subscribed to push notifications.');
+        } else {
+            console.log('User denied push notification permission.');
+        }
+    } catch (err) {
+        console.error('Failed to subscribe to push notifications:', err);
+        // Potentially set a specific push error state
+    } finally {
+        setPushLoading(false);
+    }
+  }, [pushPermissionStatus]);
+
+  // 3. Function to unsubscribe (optional but good practice)
+  const unsubscribeFromPush = useCallback(async () => {
+    setPushLoading(true);
+    try {
+        const registration = await navigator.serviceWorker.ready;
+        const subscription = await registration.pushManager.getSubscription();
+        if (subscription) {
+            await subscription.unsubscribe();
+            await api.post('/notifications/unsubscribe', { endpoint: subscription.endpoint });
+            setIsSubscribed(false);
+            console.log('User unsubscribed.');
+        }
+    } catch (err) {
+        console.error('Failed to unsubscribe:', err);
+    } finally {
+        setPushLoading(false);
+    }
+  }, []);
+
+  const value = { 
+    notifications, newNotificationCount, fetchNotifications, loading, error, clearNewNotificationCount,
+    // Push notification values
+    pushPermissionStatus,
+    isSubscribed,
+    pushLoading,
+    showPushPrompt,
+    subscribeToPush,
+    unsubscribeFromPush
+  };
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }
