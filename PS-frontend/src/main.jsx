@@ -31,13 +31,13 @@ import PushSubscriptionManager from './components/PushSubscriptionManager.jsx';
 const AppLayout = () => {
   return (
     <SocketProvider>
-        <NotificationsProvider>
-            <PWAInstallProvider>
+        <PWAInstallProvider>
+            <NotificationsProvider>
                 <PWAInstallPrompt />
                 <PushSubscriptionManager />
                 <Outlet />
-            </PWAInstallProvider>
-        </NotificationsProvider>
+            </NotificationsProvider>
+        </PWAInstallProvider>
     </SocketProvider>
   );
 };
