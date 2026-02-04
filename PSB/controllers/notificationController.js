@@ -94,10 +94,11 @@ const sendBroadcast = async (req, res) => {
         return res.status(403).json({ error: 'Unauthorized: Admin access only' });
     }
 
-    const { title, body, url } = req.body;
+    // Allow for a more detailed payload from the admin client
+    const { title, body, url, icon, tag } = req.body;
 
     if (!title || !body) {
-        return res.status(400).json({ error: 'Title and body are required for a broadcast.' });
+        return res.status(400).json({ error: 'Title and body are required.' });
     }
 
     try {
@@ -111,13 +112,25 @@ const sendBroadcast = async (req, res) => {
 
         console.log(`Starting broadcast to ${subscriptions.length} devices in batches...`);
 
-        const payload = JSON.stringify({ title, body, url: url || '/' });
+        // Use a richer, more consistent payload format
+        const payload = JSON.stringify({
+            title,
+            body,
+            icon: icon || '/icon-192x192.png', // A default app icon
+            badge: '/badge-72x72.png',         // The monochrome badge for the status bar
+            tag: tag || 'general-broadcast',   // A consistent tag to make new broadcasts replace old ones
+            data: {
+                url: url || '/' // URL to open on click
+            }
+        });
+
         const batchSize = 1000; // Process 1000 subscriptions at a time
         let successfulSends = 0;
+        let failedSends = 0;
 
         for (let i = 0; i < subscriptions.length; i += batchSize) {
             const batch = subscriptions.slice(i, i + batchSize);
-            console.log(`Processing batch ${i / batchSize + 1}...`);
+            console.log(`Processing batch ${Math.floor(i / batchSize) + 1} of ${Math.ceil(subscriptions.length / batchSize)}...`);
 
             const promises = batch.map(sub => {
                 const pushConfig = {
@@ -126,8 +139,12 @@ const sendBroadcast = async (req, res) => {
                 };
 
                 return webPush.sendNotification(pushConfig, payload)
-                    .then(() => { successfulSends++; })
+                    .then(() => { 
+                        successfulSends++; 
+                    })
                     .catch(async (err) => {
+                        failedSends++;
+                        // If subscription is expired or invalid, remove it from the database.
                         if (err.statusCode === 410 || err.statusCode === 404) {
                             await NotificationModel.deleteSubscriptionByEndpoint(sub.endpoint);
                         } else {
@@ -136,9 +153,20 @@ const sendBroadcast = async (req, res) => {
                     });
             });
             await Promise.all(promises);
+
+            // **THROTTLING**: Add a 1-second delay between batches if there are more to process.
+            // This prevents overwhelming the push service providers.
+            if (i + batchSize < subscriptions.length) {
+                console.log('Waiting for 1 second before next batch...');
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
         }
 
-        res.json({ success: true, message: `Broadcast attempted for ${subscriptions.length} devices. Successful sends: ${successfulSends}.` });
+        console.log('Broadcast finished.');
+        res.json({ 
+            success: true, message: 'Broadcast finished.',
+            totalDevices: subscriptions.length, successfulSends, failedSends 
+        });
 
     } catch (err) {
         console.error('Broadcast Error:', err);
