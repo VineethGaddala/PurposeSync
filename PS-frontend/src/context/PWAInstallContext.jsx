@@ -35,6 +35,7 @@ export function PWAInstallProvider({ children }) {
     window.addEventListener('beforeinstallprompt', beforeInstallHandler);
     window.addEventListener('appinstalled', appInstalledHandler);
 
+    
     return () => {
       window.removeEventListener('beforeinstallprompt', beforeInstallHandler);
       window.removeEventListener('appinstalled', appInstalledHandler);
@@ -69,8 +70,8 @@ export function PWAInstallProvider({ children }) {
 
   const value = {
     showInstallButton: !!deferredPrompt && !isAppInstalled,
-    showInstallPrompt,
-    isAppInstalled, // Make installation status available to consumers
+    showInstallPrompt, 
+    isAppInstalled, // Make installation status available to consumers 
     handleInstallClick,
   };
 
