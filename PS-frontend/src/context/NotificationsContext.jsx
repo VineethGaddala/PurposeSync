@@ -25,7 +25,7 @@ const NotificationsContext = createContext({
 
   // Push notifications
   pushPermissionStatus: 'default',
-  isSubscribed: false,
+  isPushSubscribed: false,
   pushLoading: true,
   showPushPrompt: false,
   subscribeToPush: () => Promise.resolve(),
@@ -46,7 +46,7 @@ export function NotificationsProvider({ children }) {
 
   // --- State for Push Notifications ---
   const [pushPermissionStatus, setPushPermissionStatus] = useState('default');
-  const [isSubscribed, setIsSubscribed] = useState(false);
+  const [isPushSubscribed, setIsPushSubscribed] = useState(false);
   const [pushLoading, setPushLoading] = useState(true);
   const [showPushPrompt, setShowPushPrompt] = useState(false);
 
@@ -118,24 +118,27 @@ export function NotificationsProvider({ children }) {
     // Check for existing subscription
     navigator.serviceWorker.ready.then(registration => {
       registration.pushManager.getSubscription().then(subscription => {
-        if (subscription) {
-          setIsSubscribed(true);
-        }
+        setIsPushSubscribed(!!subscription); // Explicitly set to true or false based on subscription existence
         setPushLoading(false);
       });
     });
 
     // If permission hasn't been asked, show a prompt after a delay
     if (Notification.permission === 'default') {
-      const timer = setTimeout(() => {
-        // Only show prompt if not already granted/denied and not subscribed
-        if (Notification.permission === 'default' && !isSubscribed) {
-          setShowPushPrompt(true);
-        }
+      const timer = setTimeout(() => { 
+        // Re-check subscription status here to avoid stale closure over `isSubscribed`
+        // Only show prompt if not already granted/denied and not currently subscribed
+        navigator.serviceWorker.ready.then(registration => {
+          registration.pushManager.getSubscription().then(subscription => {
+            if (Notification.permission === 'default' && !subscription) {
+              setShowPushPrompt(true);
+            }
+          });
+        })
       }, 5000); // Show after 5 seconds
       return () => clearTimeout(timer);
     }
-  }, [isSubscribed]);
+  }, []);
 
   // 2. Function to subscribe the user
   const subscribeToPush = useCallback(async () => {
@@ -169,7 +172,8 @@ export function NotificationsProvider({ children }) {
             }
             
             await api.post('/notifications/subscribe', { subscription });
-            setIsSubscribed(true);
+            setIsPushSubscribed(true);
+            setPushPermissionStatus('granted'); // Update permission status after successful subscription
             console.log('User is subscribed to push notifications.');
         } else {
             console.log('User denied push notification permission.');
@@ -191,7 +195,8 @@ export function NotificationsProvider({ children }) {
         if (subscription) {
             await subscription.unsubscribe();
             await api.post('/notifications/unsubscribe', { endpoint: subscription.endpoint });
-            setIsSubscribed(false);
+            setIsPushSubscribed(false);
+            setPushPermissionStatus(Notification.permission); // Re-check permission status after unsubscribe
             console.log('User unsubscribed.');
         }
     } catch (err) {
@@ -205,7 +210,7 @@ export function NotificationsProvider({ children }) {
     notifications, newNotificationCount, fetchNotifications, loading, error, clearNewNotificationCount,
     // Push notification values
     pushPermissionStatus,
-    isSubscribed,
+    isPushSubscribed,
     pushLoading,
     showPushPrompt,
     subscribeToPush,

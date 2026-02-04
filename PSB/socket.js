@@ -107,7 +107,7 @@ const initializeSocket = (io) => {
           const senderName = senderProfile.fullname || senderProfile.username || 'A user';
 
           const notificationPayload = {
-            title: `New message from ${senderName}`,
+            title: `${senderName}`,
             body: content.length > 100 ? `${content.substring(0, 97)}...` : content,
             // Options for the notification itself
             icon: senderProfile.avatar_url || '/icon-192x192.png', // Use sender's avatar or a default

@@ -7,7 +7,7 @@ self.addEventListener('push', function(event) {
     // Standard options
     body: payload.body,
     icon: payload.icon || '/icon-192x192.png', // Use sender's avatar or fallback
-    badge: '/apple-touch-icon-72x72.png', // A small, monochrome badge icon is recommended
+    badge: '/badge-72x72.png', // A small, monochrome badge icon is recommended
     
     // Custom behavior options
     vibrate: payload.vibrate || [200, 100, 200], // Vibration pattern
