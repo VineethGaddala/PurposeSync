@@ -71,9 +71,9 @@ function Header() {
             to={  "/user/AssistantChat" }
             className="btn rounded-circle d-flex align-items-center justify-content-center"
             style={{ width: 40, height: 40 }}
-            title="AI Agent"
+            title="Deep Dive AI Assistant"
           >
-            <img src={ Robot } alt="Ai Assistant" />
+            <img src={ Robot } alt="Ai Assistant" style={{height: 20, width:20}} />
           </Link>
         </div>
       </div>
