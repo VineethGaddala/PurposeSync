@@ -24,6 +24,42 @@ const chatController = {
     }
   },
 
+sendMessage: async (req, res) => {
+    try {
+      const myId = req.user.id;
+      const { recipientId, content } = req.body;
+
+      // 1. Save to Database (PostgreSQL)
+      const newMessage = await ChatModel.createMessage(myId, recipientId, content);
+
+      // 2. [NEW] Send Real-Time Alert via Socket.io
+      // We check if 'global.io' exists (it should, thanks to app.js)
+      if (global.io) {
+        // Send to the recipient's specific room
+        // Force String conversion here (userid in db is stored in int)
+        const roomName = String(recipientId);
+        global.io.to(roomName).emit('receive_message', {
+            id: newMessage.id,
+            sender_id: myId, 
+            content: newMessage.content,
+            created_at: newMessage.created_at
+        }); 
+      }
+      
+      // 3. [NEW] Send Push Notification to Recipient
+      await sendNotificationToUser(recipientId, {
+          title: 'New Message',
+          body: `${req.user.fullname}: ${newMessage.content}`, // Assuming req.user.fullname is available
+          url: `/chat/${myId}` // Directs the user to their chat with the sender
+      });
+
+      res.json({ message: newMessage });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Server Error" });
+    }
+  },
+
   // 2. [NEW] Get Total Unread Count
   getUnreadCount: async (req, res) => {
     try {
