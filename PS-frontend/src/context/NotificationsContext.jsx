@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import api from '../api';
 import { useSocket } from './SocketContext';
+import { usePWAInstall } from './PWAInstallContext';
 
 // Helper function to convert VAPID key for push subscriptions
 function urlBase64ToUint8Array(base64String) {
@@ -43,6 +44,7 @@ export function NotificationsProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const { socket } = useSocket();
+  const { isAppInstalled } = usePWAInstall();
 
   // --- State for Push Notifications ---
   const [pushPermissionStatus, setPushPermissionStatus] = useState('default');
@@ -118,27 +120,29 @@ export function NotificationsProvider({ children }) {
     // Check for existing subscription
     navigator.serviceWorker.ready.then(registration => {
       registration.pushManager.getSubscription().then(subscription => {
-        setIsPushSubscribed(!!subscription); // Explicitly set to true or false based on subscription existence
+        setIsPushSubscribed(!!subscription);
         setPushLoading(false);
       });
     });
 
-    // If permission hasn't been asked, show a prompt after a delay
+    // If permission hasn't been asked, show a prompt.
+    // PWA users are prompted sooner than browser users.
     if (Notification.permission === 'default') {
-      const timer = setTimeout(() => { 
-        // Re-check subscription status here to avoid stale closure over `isSubscribed`
-        // Only show prompt if not already granted/denied and not currently subscribed
+      const promptDelay = isAppInstalled ? 2000 : 5000; // 2s for PWA, 5s for browser
+      const timer = setTimeout(() => {
+        // Re-check subscription status to avoid stale closure.
+        // Only show prompt if not already granted/denied and not currently subscribed.
         navigator.serviceWorker.ready.then(registration => {
           registration.pushManager.getSubscription().then(subscription => {
             if (Notification.permission === 'default' && !subscription) {
               setShowPushPrompt(true);
             }
           });
-        })
-      }, 5000); // Show after 5 seconds
+        });
+      }, promptDelay);
       return () => clearTimeout(timer);
     }
-  }, []);
+  }, [isAppInstalled]);
 
   // 2. Function to subscribe the user
   const subscribeToPush = useCallback(async () => {

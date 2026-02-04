@@ -70,6 +70,7 @@ export function PWAInstallProvider({ children }) {
   const value = {
     showInstallButton: !!deferredPrompt && !isAppInstalled,
     showInstallPrompt,
+    isAppInstalled, // Make installation status available to consumers
     handleInstallClick,
   };
 
