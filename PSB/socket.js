@@ -74,57 +74,67 @@ const initializeSocket = (io) => {
         return;
       }
 
+      let client;
       try {
+        client = await db.getClient();
+
         // A. Save to Database
-        const client = await db.getClient();
         const result = await client.query(
           `INSERT INTO messages (sender_id, receiver_id, content) 
            VALUES ($1, $2, $3) 
            RETURNING id, sender_id, receiver_id, content, created_at, is_read`,
           [authenticatedUserId, recipientId, content]
         );
-        client.release();
 
         const savedMessage = result.rows[0];
 
         // B. Emit to Recipient (Real-time)
-        // We emit to the room named after the Recipient's ID
         socket.to(String(recipientId)).emit('receive_message', savedMessage);
 
         // C. Send Push Notification if recipient is not in the chat
         const recipientSockets = await io.in(String(recipientId)).fetchSockets();
         const isRecipientInChat = recipientSockets.some(
-            sock => sock.activeChatWith === String(authenticatedUserId)
+          sock => sock.activeChatWith === String(authenticatedUserId)
         );
 
         if (!isRecipientInChat) {
-            // Get sender's name for the notification
-            const senderProfileResult = await client.query(
-                `SELECT fullname, username FROM profiles WHERE userId = $1`,
-                [authenticatedUserId]
-            );
-            const senderName = senderProfileResult.rows[0]?.fullname || senderProfileResult.rows[0]?.username || 'A user';
+          // Get sender's profile for the notification
+          const senderProfileResult = await client.query(
+            `SELECT fullname, username, avatar_url FROM profiles WHERE userId = $1`,
+            [authenticatedUserId]
+          );
+          const senderProfile = senderProfileResult.rows[0] || {};
+          const senderName = senderProfile.fullname || senderProfile.username || 'A user';
 
-            const notificationPayload = {
-                title: `New message from ${senderName}`,
-                body: content.length > 100 ? `${content.substring(0, 97)}...` : content,
-                // The URL should lead the recipient to the chat with the sender
-                url: `/user/chat/${authenticatedUserId}`
-            };
+          const notificationPayload = {
+            title: `New message from ${senderName}`,
+            body: content.length > 100 ? `${content.substring(0, 97)}...` : content,
+            // Options for the notification itself
+            icon: senderProfile.avatar_url || '/icon-192x192.png', // Use sender's avatar or a default
+            tag: `chat-message-${authenticatedUserId}`, // Groups notifications from the same sender
+            vibrate: [200, 100, 200], // Vibration pattern
+            // Custom data for the service worker
+            data: {
+              url: `/user/chat/${authenticatedUserId}`, // URL to open on click
+              senderId: authenticatedUserId,
+            },
+          };
 
-            // Fire-and-forget, don't await this as it shouldn't block the response
-            sendNotificationToUser(recipientId, notificationPayload);
+          // Fire-and-forget, don't await this as it shouldn't block the response
+          sendNotificationToUser(recipientId, notificationPayload);
         }
 
         // D. Acknowledge to Sender
         if (typeof callback === 'function') {
           callback({ success: true, message: savedMessage });
         }
-
       } catch (err) {
         console.error("Error sending message:", err);
-        // Acknowledge Failure
         if (typeof callback === 'function') callback({ success: false, error: "Database error" });
+      } finally {
+        if (client) {
+          client.release();
+        }
       }
     });
 
