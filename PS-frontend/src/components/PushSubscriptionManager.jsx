@@ -26,7 +26,7 @@ const PushSubscriptionManager = () => {
       className="push-notification-banner text-center p-2 mx-1 mx-md-5 shadow-sm d-flex justify-content-center align-items-center" 
       style={{ 
         position: 'fixed', 
-        bottom: '50px', 
+        top: '90px', 
         left: 0, 
         right: 0, 
         zIndex: 1050, 
