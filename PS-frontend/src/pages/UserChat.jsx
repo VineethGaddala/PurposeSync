@@ -206,12 +206,16 @@ const handleSendMessage = (e) => {
             // The server did not acknowledge in 5 seconds (timeout)
             console.error('Message send timed out.');
             setMessages(prev => prev.map(m => m.id === tempId ? { ...m, status: 'failed' } : m));
-        } else if (response && response.success) {
+        } else if (response?.success) {
             // Server confirmed success, update the message with real data from DB
-            setMessages(prev => prev.map(m => m.id === tempId ? { ...m, id: response.message.id, status: 'sent' } : m));
+            setMessages(prev => prev.map(m => m.id === tempId ? { ...m, id: response.message.id, status: 'sent', timestamp: response.message.created_at } : m));
+        } else if (response?.id) {
+            // Handle non-standard success response where server sends back just the message object
+            console.warn('Message sent, but received a non-standard server acknowledgement:', response);
+            setMessages(prev => prev.map(m => m.id === tempId ? { ...m, id: response.id, status: 'sent', timestamp: response.created_at } : m));
         } else {
             // Server acknowledged with a failure
-            console.error('Message failed to send:', response ? response.error : 'Invalid response from server');
+            console.error('Message failed to send. Server response:', response);
             setMessages(prev => prev.map(m => m.id === tempId ? { ...m, status: 'failed' } : m));
         }
     });

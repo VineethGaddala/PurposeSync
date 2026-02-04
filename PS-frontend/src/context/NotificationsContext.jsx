@@ -32,7 +32,7 @@ export function NotificationsProvider({ children }) {
   const [isPushSubscribed, setIsPushSubscribed] = useState(false);
   const [showPushPrompt, setShowPushPrompt] = useState(false);
   const { socket } = useSocket();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, profileStatus } = useAuth();
 
   const fetchNotifications = useCallback(async () => {
     setLoading(true);
@@ -97,9 +97,9 @@ export function NotificationsProvider({ children }) {
 
   // Show the push notification prompt after a delay if permission is 'default'.
   useEffect(() => {
-    // Don't show prompt if permission is not 'default' or user is not logged in.
-    if (pushPermissionStatus !== 'default' || !isAuthenticated) {
-      setShowPushPrompt(false); // Ensure it's hidden if user logs out or permission changes
+    // Don't show prompt if permission is not 'default', user is not logged in, or profileStatus is not 'hide'.
+    if (pushPermissionStatus !== 'default' || !isAuthenticated || profileStatus !== 'hide') {
+      setShowPushPrompt(false); // Ensure it's hidden if user logs out, permission changes, or profileStatus is not 'hide'
       return;
     }
 
@@ -107,9 +107,8 @@ export function NotificationsProvider({ children }) {
       console.log('TIMER FIRED: Triggering notification prompt.');
       setShowPushPrompt(true);
     }, 5000); // 5 seconds
-
     return () => clearTimeout(timer); // Cleanup on unmount or if status changes
-  }, [pushPermissionStatus, isAuthenticated]);
+  }, [pushPermissionStatus, isAuthenticated, profileStatus]);
 
   useEffect(() => {
     if (socket) {

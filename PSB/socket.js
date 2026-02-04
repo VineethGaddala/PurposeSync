@@ -1,4 +1,5 @@
 const db = require('./utilities/db'); // Ensure this path is correct
+const { sendNotificationToUser } = require('./controllers/notificationController');
 
 const initializeSocket = (io) => {
   io.on('connection', (socket) => {
@@ -80,11 +81,24 @@ const initializeSocket = (io) => {
         // B. Emit to Recipient (Real-time)
         // We emit to the room named after the Recipient's ID
         socket.to(String(recipientId)).emit('receive_message', savedMessage);
-
-        // C. Acknowledge to Sender (Triggers the callback in UserChat.jsx)
-        // We pass null for the error, and the success object as the response
+        
+        // C. Send Push Notification if the recipient is offline
+        const recipientRoom = io.sockets.adapter.rooms.get(String(recipientId));
+        const isRecipientOnline = !!recipientRoom && recipientRoom.size > 0;
+        
+        if (!isRecipientOnline) {
+            const senderFullname = socket.user.fullname || 'A user';
+            console.log(`Recipient ${recipientId} is offline. Sending push notification.`);
+            // This is an async function, but we don't need to wait for it to send the client's callback
+            sendNotificationToUser(recipientId, {
+                title: 'New Message',
+                body: `${senderFullname}: ${savedMessage.content}`,
+                url: `/user/chat/${authenticatedUserId}` // URL to open the chat with the sender
+            });
+        }
+        
+        // D. Acknowledge to Sender (Triggers the callback in UserChat.jsx)
         callback(null, { success: true, message: savedMessage });
-
       } catch (err) {
         console.error("Error sending message:", err);
         // Acknowledge Failure
