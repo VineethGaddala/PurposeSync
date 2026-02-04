@@ -5,6 +5,7 @@ const authenticateToken = require('../middleware/authMiddleware'); // Your JWT m
 
 // Route: POST /api/notifications/subscribe
 router.post('/subscribe', authenticateToken, notificationController.subscribeUser);
+router.post('/unsubscribe', authenticateToken, notificationController.unsubscribeUser);
 router.post('/broadcast', notificationController.sendBroadcast);
 
 module.exports = router;

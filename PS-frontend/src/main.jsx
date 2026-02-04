@@ -26,14 +26,18 @@ import UserChatComponent from './pages/UserChat.jsx';
 import ManifestoPage from './pages/ManifestoPage.jsx';
 
 import PWAInstallPrompt from './components/PWAInstallPrompt.jsx';
+import PushSubscriptionManager from './components/PushSubscriptionManager.jsx';
 
 const AppLayout = () => {
   return (
     <SocketProvider>
-      <NotificationsProvider>
-        {/* <PWAInstallPrompt /> for suggesting the install to user*/} 
-        <Outlet />
-      </NotificationsProvider>
+        <NotificationsProvider>
+            <PWAInstallProvider>
+                <PWAInstallPrompt />
+                <PushSubscriptionManager />
+                <Outlet />
+            </PWAInstallProvider>
+        </NotificationsProvider>
     </SocketProvider>
   );
 };
@@ -178,13 +182,25 @@ let allRoutes = createBrowserRouter([
   }
 ]);
 
+// --- Service Worker Registration ---
+// This is the crucial part that installs the service worker.
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(registration => {
+        console.log('Service Worker registered successfully with scope:', registration.scope);
+      })
+      .catch(error => {
+        console.error('Service Worker registration failed:', error);
+      });
+  });
+}
+
 const container = document.getElementById('root');
 // Create the root once and reuse it to avoid "createRoot on an already passed container" warnings
 if (!window.__PS_ROOT) {
   window.__PS_ROOT = createRoot(container);
 }
 window.__PS_ROOT.render(
-  <PWAInstallProvider>
-    <RouterProvider router={allRoutes} />
-  </PWAInstallProvider>
+  <RouterProvider router={allRoutes} />
 );

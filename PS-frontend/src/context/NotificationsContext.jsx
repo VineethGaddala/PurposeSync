@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import api from '../api';
 import { useSocket } from './SocketContext';
+import { useAuth } from '../components/useAuth';
 
 const publicVapidKey = 'BMIUcZaThws7cxKfRe2iofwHExmh3YisD0mfaWudGJrdbtELHYBdekDB5m6htIaQmKvEfSomDbiLHRhGPicAHYA';
 
@@ -11,6 +12,11 @@ const NotificationsContext = createContext({
   error: null,
   clearNewNotificationCount: () => {},
   fetchNotifications: () => Promise.resolve(),
+  pushPermissionStatus: 'default',
+  subscribeToPush: () => Promise.resolve(),
+  unsubscribeFromPush: () => Promise.resolve(),
+  isPushSubscribed: false,
+  showPushPrompt: false,
 });
 
 export function useNotifications() {
@@ -22,7 +28,11 @@ export function NotificationsProvider({ children }) {
   const [newNotificationCount, setNewNotificationCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [pushPermissionStatus, setPushPermissionStatus] = useState('default');
+  const [isPushSubscribed, setIsPushSubscribed] = useState(false);
+  const [showPushPrompt, setShowPushPrompt] = useState(false);
   const { socket } = useSocket();
+  const { isAuthenticated } = useAuth();
 
   const fetchNotifications = useCallback(async () => {
     setLoading(true);
@@ -52,6 +62,55 @@ export function NotificationsProvider({ children }) {
     fetchNotifications();
   }, [fetchNotifications]);
 
+  // Check push notification status on load and listen for changes.
+  useEffect(() => {
+    if ('permissions' in navigator) {
+      navigator.permissions.query({ name: 'notifications' }).then(permissionStatus => {        
+        // This maps the browser's 'prompt' state to our app's 'default' state for consistency.
+        const state = permissionStatus.state === 'prompt' ? 'default' : permissionStatus.state;
+        setPushPermissionStatus(state);
+
+        permissionStatus.onchange = () => {
+          const newState = permissionStatus.state === 'prompt' ? 'default' : permissionStatus.state;
+          setPushPermissionStatus(newState);
+        };
+      });
+    }
+  }, []);
+
+  // Check for an active push subscription when permission is granted
+  useEffect(() => {
+    if (pushPermissionStatus === 'granted') {
+      navigator.serviceWorker.ready.then(registration => {
+        registration.pushManager.getSubscription().then(subscription => {
+          if (subscription) {
+            setIsPushSubscribed(true);
+          } else {
+            setIsPushSubscribed(false);
+          }
+        });
+      });
+    } else {
+      setIsPushSubscribed(false);
+    }
+  }, [pushPermissionStatus]);
+
+  // Show the push notification prompt after a delay if permission is 'default'.
+  useEffect(() => {
+    // Don't show prompt if permission is not 'default' or user is not logged in.
+    if (pushPermissionStatus !== 'default' || !isAuthenticated) {
+      setShowPushPrompt(false); // Ensure it's hidden if user logs out or permission changes
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      console.log('TIMER FIRED: Triggering notification prompt.');
+      setShowPushPrompt(true);
+    }, 5000); // 5 seconds
+
+    return () => clearTimeout(timer); // Cleanup on unmount or if status changes
+  }, [pushPermissionStatus, isAuthenticated]);
+
   useEffect(() => {
     if (socket) {
       // Listen for events that indicate new notifications
@@ -74,14 +133,51 @@ export function NotificationsProvider({ children }) {
     setNewNotificationCount(0);
   }, []);
 
-  const value = { notifications, newNotificationCount, fetchNotifications, loading, error, clearNewNotificationCount };
+  const subscribeToPush = useCallback(async () => {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      console.error('Push messaging is not supported on this browser.');
+      return;
+    }
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicVapidKey),
+      });
+
+      await api.post('/notifications/subscribe', { subscription });
+      setIsPushSubscribed(true);
+      console.log('Successfully subscribed to push notifications.');
+    } catch (err) {
+      console.error('Failed to subscribe to push notifications:', err);
+      setIsPushSubscribed(false);
+    }
+  }, []);
+
+  const unsubscribeFromPush = useCallback(async () => {
+    if (!('serviceWorker' in navigator)) {
+      console.error('Service Worker not supported.');
+      return;
+    }
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        await api.post('/notifications/unsubscribe', { endpoint: subscription.endpoint });
+        await subscription.unsubscribe();
+        setIsPushSubscribed(false);
+        console.log('Successfully unsubscribed from push notifications.');
+      }
+    } catch (err) {
+      console.error('Failed to unsubscribe from push notifications:', err);
+    }
+  }, []);
+
+  const value = { notifications, newNotificationCount, fetchNotifications, loading, error, clearNewNotificationCount, pushPermissionStatus, subscribeToPush, unsubscribeFromPush, isPushSubscribed, showPushPrompt };
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }
-
-
-
-
 
 // The below section is to handle web-push-notifications 
 
@@ -95,25 +191,4 @@ function urlBase64ToUint8Array(base64String) {
     outputArray[i] = rawData.charCodeAt(i);
   }
   return outputArray;
-}
-
-export async function subscribeToPush() {
-  if ('serviceWorker' in navigator) {
-    const register = await navigator.serviceWorker.ready; // Wait for SW to be ready
-
-    const subscription = await register.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(publicVapidKey)
-    });
-
-    // Send to Backend
-    await fetch('/subscribe', {
-      method: 'POST',
-      body: JSON.stringify(subscription),
-      headers: {
-        'content-type': 'application/json'
-      }
-    });
-    console.log('Subscribed!');
-  }
 }

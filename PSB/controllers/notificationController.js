@@ -102,38 +102,43 @@ const sendBroadcast = async (req, res) => {
 
     try {
         // 2. Fetch ALL subscriptions from the model
-        // In a huge app (10k+ users), you would use pagination/batches here.
+        // This is now handled in batches to support large numbers of users.
         const subscriptions = await NotificationModel.getAllSubscriptions();
 
         if (subscriptions.length === 0) {
             return res.json({ success: true, message: 'No devices to send notifications to.' });
         }
 
-        console.log(`Starting broadcast to ${subscriptions.length} devices...`);
+        console.log(`Starting broadcast to ${subscriptions.length} devices in batches...`);
 
         const payload = JSON.stringify({ title, body, url: url || '/' });
+        const batchSize = 1000; // Process 1000 subscriptions at a time
+        let successfulSends = 0;
 
-        // 3. Send to everyone
-        const promises = subscriptions.map(sub => {
-            const pushConfig = {
-                endpoint: sub.endpoint,
-                keys: { p256dh: sub.p256dh, auth: sub.auth }
-            };
+        for (let i = 0; i < subscriptions.length; i += batchSize) {
+            const batch = subscriptions.slice(i, i + batchSize);
+            console.log(`Processing batch ${i / batchSize + 1}...`);
 
-            return webPush.sendNotification(pushConfig, payload)
-                .catch(async (err) => {
-                    // Clean up dead tokens
-                    if (err.statusCode === 410 || err.statusCode === 404) {
-                        await NotificationModel.deleteSubscriptionByEndpoint(sub.endpoint);
-                    } else {
-                        console.error(`Push Error for endpoint ${sub.endpoint}:`, err.message);
-                    }
-                });
-        });
+            const promises = batch.map(sub => {
+                const pushConfig = {
+                    endpoint: sub.endpoint,
+                    keys: { p256dh: sub.p256dh, auth: sub.auth }
+                };
 
-        await Promise.all(promises);
+                return webPush.sendNotification(pushConfig, payload)
+                    .then(() => { successfulSends++; })
+                    .catch(async (err) => {
+                        if (err.statusCode === 410 || err.statusCode === 404) {
+                            await NotificationModel.deleteSubscriptionByEndpoint(sub.endpoint);
+                        } else {
+                            console.error(`Push Error for endpoint ${sub.endpoint}:`, err.message);
+                        }
+                    });
+            });
+            await Promise.all(promises);
+        }
 
-        res.json({ success: true, message: `Notification sent to ${subscriptions.length} devices.` });
+        res.json({ success: true, message: `Broadcast attempted for ${subscriptions.length} devices. Successful sends: ${successfulSends}.` });
 
     } catch (err) {
         console.error('Broadcast Error:', err);
@@ -141,4 +146,28 @@ const sendBroadcast = async (req, res) => {
     }
 };
 
-module.exports = { subscribeUser, sendNotificationToUser, sendBroadcast };
+// --- ROUTE 3: Unsubscribe User (POST /api/notifications/unsubscribe) ---
+const unsubscribeUser = async (req, res) => {
+    // Expecting: { endpoint: "..." }
+    const { endpoint } = req.body;
+    const userId = req.user.id;
+
+    if (!endpoint) {
+        return res.status(400).json({ error: 'Endpoint is required to unsubscribe' });
+    }
+
+    try {
+        // We could also pass userId to the model to ensure a user can only delete their own subscriptions,
+        // but deleting by the unique endpoint is generally sufficient and simpler.
+        await NotificationModel.deleteSubscriptionByEndpoint(endpoint);
+        
+        // console.log(`User ${userId} unsubscribed device with endpoint: ${endpoint}`);
+        res.status(200).json({ message: 'Device unsubscribed successfully' });
+
+    } catch (err) {
+        console.error('Unsubscription Error:', err);
+        res.status(500).json({ error: 'Database error while unsubscribing' });
+    }
+};
+
+module.exports = { subscribeUser, sendNotificationToUser, sendBroadcast, unsubscribeUser };

@@ -106,7 +106,7 @@ const startServer = async () => {
     app.use("/user", deepDiveRoute);
     app.use("/user", exploreProfiles);
     app.use("/user", connectionsRoute);
-    app.use("/user/notifications", notificationRoutes);
+    app.use("/notifications", notificationRoutes);
 
     // [RECOMMENDATION] Change this to '/chat' to keep URLs clean (e.g., /chat/send instead of /user/send)
     // If you keep '/user', your endpoints will be /user/send and /user/history/:id

@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
+import { useAuth } from '../components/useAuth';
 
 const PWAInstallContext = createContext(null);
 
@@ -13,6 +14,8 @@ export function usePWAInstall() {
 export function PWAInstallProvider({ children }) {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isAppInstalled, setIsAppInstalled] = useState(false);
+  const [showInstallPrompt, setShowInstallPrompt] = useState(false);
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
     const beforeInstallHandler = (e) => {
@@ -38,16 +41,35 @@ export function PWAInstallProvider({ children }) {
     };
   }, []);
 
+  // Show the PWA install prompt after a delay if possible and user is logged in.
+  useEffect(() => {
+    const canInstall = deferredPrompt && !isAppInstalled;
+
+    // Don't show prompt if it's not possible to install, or user is not logged in.
+    if (!canInstall || !isAuthenticated) {
+      setShowInstallPrompt(false); // Ensure it's hidden if user logs out or conditions change
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setShowInstallPrompt(true);
+    }, 30000); // 30-second delay
+
+    return () => clearTimeout(timer); // Cleanup on unmount or if dependencies change
+  }, [deferredPrompt, isAppInstalled, isAuthenticated]);
+
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
 
     deferredPrompt.prompt();
     await deferredPrompt.userChoice;
     setDeferredPrompt(null);
+    setShowInstallPrompt(false); // Hide prompt after user interaction
   };
 
   const value = {
-    showInstallButton: deferredPrompt && !isAppInstalled,
+    showInstallButton: !!deferredPrompt && !isAppInstalled,
+    showInstallPrompt,
     handleInstallClick,
   };
 

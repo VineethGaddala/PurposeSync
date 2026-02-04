@@ -4,9 +4,11 @@ import Header from '../components/Header';
 import '../styles/Profile.css';
 import api from '../api';
 import ProfileCompletion from '../components/ProfileCompletion';
-import { Container } from 'react-bootstrap';
+import { Container, Form } from 'react-bootstrap';
 import { useAuth } from '../components/useAuth';
 import DefaultAvatar from '../assets/icons/avatar_3.svg';
+import { useNotifications } from '../context/NotificationsContext';
+import NotificationHelpModal from '../components/NotificationHelpModal';
 
 const ProfileSkeleton = () => (
   <div className="min-vh-90 text-white">
@@ -79,9 +81,11 @@ export default function App() {
   const [isUsernameLocked, setIsUsernameLocked] = useState(false);
   const [usernameAvailableDate, setUsernameAvailableDate] = useState(null);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [showNotificationHelp, setShowNotificationHelp] = useState(false);
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
-  const { userId: currentUserId, profileStatus } = useAuth();
+  const { userId: currentUserId, profileStatus } = useAuth();  
+  const { pushPermissionStatus, subscribeToPush, unsubscribeFromPush, isPushSubscribed } = useNotifications();
 
   useEffect(() => {
     if (profileStatus) {
@@ -300,6 +304,14 @@ export default function App() {
     navigate('/auth/login');
   };
 
+  const handleToggleNotifications = () => {
+    if (isPushSubscribed) {
+      unsubscribeFromPush();
+    } else {
+      subscribeToPush();
+    }
+  };
+
   const personalityTraits = tags ? [
     {
       category: 'Strengths',
@@ -514,13 +526,42 @@ export default function App() {
                   <button type="button" className="btn-close btn-close-white" onClick={() => setShowLogoutModal(false)}></button>
                 </div>
                 <div className="offcanvas-body">
-                  <button className="btn btn-danger w-100" onClick={handleLogout}>
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <label htmlFor="notification-toggle" className="form-check-label mb-0">
+                      Real-time notifications
+                    </label>
+                    <Form.Check 
+                      type="switch"
+                      id="notification-toggle"
+                      checked={isPushSubscribed}
+                      disabled={pushPermissionStatus === 'denied'}
+                      onChange={handleToggleNotifications}
+                      label=""
+                    />
+                  </div>
+                  {pushPermissionStatus === 'denied' && (
+                    <div className="text-start w-100" style={{ marginTop: '-0.5rem' }}>
+                      <p className="small text-muted mb-1" style={{fontSize: '0.75rem'}}>
+                        Notifications are blocked.
+                      </p>
+                      <button className="btn btn-link btn-sm p-0 text-decoration-none" style={{fontSize: '0.75rem'}} onClick={() => setShowNotificationHelp(true)}>
+                        How to re-enable?
+                      </button>
+                    </div>
+                  )}
+                  <button className="btn btn-danger w-100 mt-4" onClick={handleLogout}>
                     Logout
                   </button>
                 </div>
               </div>
             </>
           )}
+
+          {/* --- NOTIFICATION HELP MODAL --- */}
+          <NotificationHelpModal 
+            show={showNotificationHelp} 
+            onHide={() => setShowNotificationHelp(false)} 
+          />
         </>
       ) : (
         <Container className="d-flex flex-column align-items-center justify-content-center" style={{ height: 'calc(100vh - 90px)' }}>
@@ -632,7 +673,7 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
       ) : userProfile.connection_status === 'accepted' ? (
         <div className='d-flex align-items-center justify-content-center gap-2 m-0 p-0'>
           {/* <button className="mt-2 fw-semibold shadow-sm" id='user_details-btn' onClick={() => navigate(`/user/chat/${userProfile.id}`)}  >
-            Know more.(story mode / deep dive)
+            Know more.(story mode / deep dive) Push
           </button> */}
           <button className="mt-2 fw-semibold shadow-sm" id='user_details-btn' onClick={() => navigate(`/user/chat/${userProfile.id}`)}  >
             Chat

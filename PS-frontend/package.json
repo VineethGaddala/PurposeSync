@@ -22,7 +22,7 @@
     "@fortawesome/react-fontawesome": "^3.0.2",
     "axios": "^1.13.2",
     "bootstrap": "^5.3.8",
-    "framer-motion": "^12.23.12",
+    "framer-motion": "^12.31.0",
     "jwt-decode": "^4.0.0",
     "react": "^19.1.1",
     "react-bootstrap": "^2.10.10",

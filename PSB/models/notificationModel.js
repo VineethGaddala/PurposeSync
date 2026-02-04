@@ -13,7 +13,7 @@ const NotificationModel = {
         const { endpoint, keys } = subscription;
         const query = {
             text: `
-                INSERT INTO push_subscriptions (user_id, endpoint, p256dh, auth)
+                INSERT INTO push_subscriptions (userid, endpoint, p256dh, auth)
                 VALUES ($1, $2, $3, $4)
                 ON CONFLICT (endpoint) DO NOTHING;
             `,
@@ -34,7 +34,7 @@ const NotificationModel = {
      */
     async getSubscriptionsByUserId(targetUserId) {
         const result = await pool.query(
-            'SELECT * FROM push_subscriptions WHERE user_id = $1',
+            'SELECT * FROM push_subscriptions WHERE userid = $1',
             [targetUserId]
         );
         return result.rows;
