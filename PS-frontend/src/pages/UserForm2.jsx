@@ -42,7 +42,7 @@ function ConfirmationModal({ show, onClose, onConfirm }) {
       <div className="modal-content-custom text-center p-4">
         <h4 className="mb-3 text-warning">⚠️ Important Notice</h4>
         <p className="mb-4">
-          TOB (Time of Birth) is crucial for accuracy. <br />
+          Time of Birth is crucial for generating accurate insights.
           Please ensure it is as precise as possible.
         </p>
         

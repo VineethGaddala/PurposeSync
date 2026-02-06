@@ -23,11 +23,13 @@ function ExpandableCard({ title, text }) {
           <Link
             to="/user/AssistantChat"
             state={{
-              initialQuery: `Let's deep dive into my ${
-                title === 'Your Personality' || title === 'Your Learning Style'
-                  ? title.replace('Your ', '')
+              initialQuery: title === 'Your Learning Style' 
+                ? "Let's deep dive into my Learning and Working Styles"
+                : `Let's deep dive into my ${
+                title === 'Your Personality'
+                  ? 'Personality'
                   : title
-              }`,
+              }`, 
             }}
             className="btn " id="deep-dive-btn" >Deep Dive</Link>
         </div>
@@ -154,17 +156,18 @@ export default function CardList() {
       title: "Career & Purpose",
       text: storyData?.career_purpose || "Complete basic profile to get personalised insights."
     },
+    
     {
-      title: "What is Next?",
-      text: storyData?.future_chapter || "Complete basic profile to get personalised insights."
-    }
+      title: "Present Experience",
+      text: storyData?.current_chapter || "Complete basic profile to get personalised insights."
+    },
   ];
 
   const bonusCards = [
     
     {
-      title: "Present Experience",
-      text: storyData?.current_chapter || "Complete basic profile to get personalised insights."
+      title: "What is Next?",
+      text: storyData?.future_chapter || "Complete basic profile to get personalised insights."
     },
     {
       title: "Past Experience",

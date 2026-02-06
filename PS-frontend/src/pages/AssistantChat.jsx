@@ -127,7 +127,7 @@ const ChatComponent = () => {
 
   const suggestions = [
     "Hi!",
-    "What you know about me?",
+    "What do you know about me?",
     "Explain my Personality",
     "Let's explore my Career",
     "What are my Strengths?",

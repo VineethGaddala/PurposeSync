@@ -9,7 +9,7 @@ require('dotenv').config();
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY2);
 const model = genAI.getGenerativeModel({ 
-    model: "gemini-robotics-er-1.5-preview", // Reverted to Flash (or Pro) as 'robotics' models are often experimental/limited
+    model: "gemini-3-flash-preview", // Reverted to Flash (or Pro) as 'robotics' models are often experimental/limited
     systemInstruction: SYSTEM_INSTRUCTION
 });
 
@@ -38,10 +38,10 @@ const askDeepDive = async (req, res) => {
             return res.status(400).json({ message: "Please provide a question." });
         }
 
-        // 2. [NEW] Fetch Previous Context (The Memory)
-        // You need to add this method to your ChatHistoryModel
-        // It should return a string of the last 3 'ai_memory_logs' joined together
-        const previousContext = await ChatHistoryModel.getContext(id) || "No previous context. This is the first interaction.";
+        // 2. [MODIFIED] Fetch Previous Conversation History (Sliding Window)
+        // Fetches the most recent 10 messages (5 user/bot pairs) to create a conversational context.
+        const fullHistory = await ChatHistoryModel.getHistory(id);
+        const conversationHistory = fullHistory ? fullHistory.slice(-10) : [];
 
         // 3. Retrieve User's Personal & Astro Data from DB
         const user = await AstroModel.getAstro1Data({ id });
@@ -75,8 +75,8 @@ const askDeepDive = async (req, res) => {
             transits: rawData.transits, 
             sade_sati: rawData.sade_sati,
 
-            // 4. [NEW] Conversation Context
-            conversation_context: previousContext
+            // 4. [MODIFIED] Conversation History
+            conversation_history: conversationHistory // Send the last few messages
         };
         
 
@@ -88,39 +88,29 @@ const askDeepDive = async (req, res) => {
 
         // 6. Call Gemini
         const result = await model.generateContent(finalPrompt);
-        const rawResponseText = result.response.text();
+        const finalAnswerForUser = result.response.text();
 
-        // 7. [NEW] SPLIT LOGIC (Separate Answer from Memory Log)
-        const splitMarker = "## MEMORY_LOG";
-        let finalAnswerForUser = rawResponseText;
-        let memoryToSave = `User asked: ${question}. AI Answered.`; // Fallback
-
-        if (rawResponseText.includes(splitMarker)) {
-            const parts = rawResponseText.split(splitMarker);
-            finalAnswerForUser = parts[0].trim(); // The part user sees
-            memoryToSave = parts[1].trim();       // The part DB stores for next time
-        }
+        // 7. [REMOVED] The MEMORY_LOG split logic is no longer needed with a conversational approach.
 
 
-        // 8. Create an array of the 2 new messages for UI (Exclude Memory Log)
+        // 8. Create an array of the 2 new messages for UI
         const newMessages = [
             { id: crypto.randomUUID(), sender: 'user', text: question, timestamp: new Date() },
             { id: crypto.randomUUID(), sender: 'bot', text: finalAnswerForUser, timestamp: new Date() }
         ];
 
-        // 9. Save Messages (Visual) AND Memory Log (Hidden)
-        // You likely need to update addMessages to handle the 3rd argument 'memoryToSave'
-        // OR create a separate call like ChatHistoryModel.saveContext(id, memoryToSave)
-        await ChatHistoryModel.addMessages(id, newMessages, memoryToSave);
+        // 9. [MODIFIED] Save the new messages to the history.
+        // The model method `addMessages` now just needs to append the new messages.
+        await ChatHistoryModel.addMessages(id, newMessages);
 
-        // 10. [NEW] Send Push Notification to User
+        // 10. Send Push Notification to User
         await sendNotificationToUser(id, {
             title: 'Deep Dive Response Ready',
             body: `Your answer to: "${question}" is ready.`,
             url: '/deepdive/history' // Directs the user to their Deep Dive history
         });
 
-        // 10. Return Clean Response to Frontend
+        // 11. Return Clean Response to Frontend
         res.status(200).json({ 
             answer: finalAnswerForUser,
             status: "success"
