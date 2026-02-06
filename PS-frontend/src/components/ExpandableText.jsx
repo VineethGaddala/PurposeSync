@@ -17,7 +17,7 @@ export default function ExpandableText() {
           Human potential is often wasted not because of a lack of talent, but because of a lack of clarity.
         </p>
         <p className="section-text mt-3">
-          PurposeSync helps you understand who you truly are — so purpose, direction, and untapped potential can emerge naturally.
+          PurposeSync helps you understand who you truly are — so your purpose, direction, and untapped potential can emerge naturally.
         </p>
       </div>
 

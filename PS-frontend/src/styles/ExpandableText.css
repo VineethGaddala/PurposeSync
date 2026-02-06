@@ -7,7 +7,7 @@
 
 .expandable-content.expanded {
   /* This value should be larger than the content's maximum possible height */
-  max-height: 200px;
+  max-height: 220px;
 }
 
 .read-more-link {

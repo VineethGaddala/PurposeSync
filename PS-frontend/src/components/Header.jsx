@@ -8,11 +8,11 @@ import { useNotifications } from "../context/NotificationsContext";
 import { usePWAInstall } from "../context/PWAInstallContext";
 const navItems = [
   { label: "Home", icon: <FaHome /> },
-  { label: "Profile", icon: <FaUser /> },
   { label: "Friends", icon: <FaUserFriends /> },
   { label: "Explore", icon: <FaUsers /> }, 
   // { label: "Communities", icon: <FaUsers /> }, This feature is enabled in the future.
   { label: "Manifesto", icon: <FaUser /> },
+  { label: "Profile", icon: <FaUser /> },
 ];
 
 function Header() {

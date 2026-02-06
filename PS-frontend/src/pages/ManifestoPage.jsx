@@ -13,9 +13,6 @@ const ManifestoPage = () => {
         {/* --- Hero Section & Philosophy --- */}
         <div className="container pt-5 pb-5 text-center">
           <h1 className="brand-title mb-3">PurposeSync</h1>
-          <p className="hero-subtitle mx-auto fst-italic ">
-            "Ambition without alignment is just exhaustion."
-          </p>
           
           <div className="row justify-content-center mt-4">
             <div className="col-11 col-md-8">
