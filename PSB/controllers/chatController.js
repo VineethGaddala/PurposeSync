@@ -46,11 +46,11 @@ sendMessage: async (req, res) => {
         }); 
       }
       
-      // 3. [NEW] Send Push Notification to Recipient
+      // 3. Send Push Notification to Recipient
       await sendNotificationToUser(recipientId, {
           title: 'New Message',
           body: `${req.user.fullname}: ${newMessage.content}`, // Assuming req.user.fullname is available
-          url: `/chat/${myId}` // Directs the user to their chat with the sender
+          url: `https://purposesync.onrender.com/user/chat/${myId}` // Directs the user to their chat with the sender
       });
 
       res.json({ message: newMessage });

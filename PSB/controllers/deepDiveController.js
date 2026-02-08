@@ -107,7 +107,7 @@ const askDeepDive = async (req, res) => {
         await sendNotificationToUser(id, {
             title: 'Deep Dive Response Ready',
             body: `Your answer to: "${question}" is ready.`,
-            url: '/deepdive/history' // Directs the user to their Deep Dive history
+            url: 'https://purposesync.onrender.com/user/AssistantChat' // Directs the user to their Deep Dive history
         });
 
         // 11. Return Clean Response to Frontend

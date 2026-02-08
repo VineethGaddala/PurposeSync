@@ -4,8 +4,7 @@ import ProfileCompletion from '../components/ProfileCompletion'
 import TabbingComponent from '../components/TabbingComponent'
 import { useAuth } from '../components/useAuth';
 import FeedbackForm from '../components/FeedbackForm';
-// import api from '../api';
-
+// import api from '../api'; userId
 
 function Home() {
   const [profileProgress, setProfileProgress] = useState(null);

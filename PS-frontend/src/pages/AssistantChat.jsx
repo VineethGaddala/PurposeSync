@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useLocation,  useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
-import Header from '../components/Header';
 import '../styles/AssistantChat.css';
+import { useAuth } from '../components/useAuth';
 import api from '../api';
 import Robot from '../assets/icons/Robot.svg';
 import ProfileCompletion from '../components/ProfileCompletion';
+import FeedbackForm from '../components/FeedbackForm';
 
 
 // SVGs for icons to keep it self-contained
@@ -26,13 +27,16 @@ const ChatComponent = () => {
   const [messages, setMessages] = useState([
     { id: 1, sender: 'bot', text: 'I\'m Purpose Ai, here to answer your Deep Dive queries.' },
   ]);
-  // const [loadingHistory, setLoadingHistory] = useState(true);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [isLimitReached, setIsLimitReached] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [profileStatus, setProfileStatus] = useState(null); // New state for profile status
   const chatBodyRef = useRef(null);
   const textareaRef = useRef(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const { userId } = useAuth();
+  
 
   
   useEffect(() => {
@@ -70,7 +74,7 @@ const ChatComponent = () => {
     }
   }, []);
 
-  // Effect to scroll to the bottom when new messages are added
+  // Effect to scroll to the bottom when new messages are added Story Mode
   useEffect(() => {
     if (chatBodyRef.current) {
       chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
@@ -98,7 +102,7 @@ const ChatComponent = () => {
     if (userQuery === '') return;
 
     // Prevent sending if profile status is 'Basic'
-    if (profileStatus === 'Basic') return;
+    if (profileStatus === 'Basic' || isLimitReached) return;
 
     // Optimistic UI Update (Show user message immediately)
     const userMsg = { id: Date.now(), sender: 'user', text: userQuery };
@@ -118,8 +122,18 @@ const ChatComponent = () => {
       setMessages(prev => [...prev, botMsg]);
     } catch (error) {
       console.error("Error sending message:", error);
-      const errorMsg = { id: Date.now(), sender: 'bot', text: 'Sorry, something went wrong.' };
-      setMessages(prev => [...prev, errorMsg]);
+      if (error.response && error.response.status === 429) {
+        const limitMsg = { 
+          id: Date.now(), 
+          sender: 'bot', 
+          text: "You've reached the daily AI chat limit. We're glad you're finding it useful! Please come back tomorrow for more insights." 
+        };
+        setMessages(prev => [...prev, limitMsg]);
+        setIsLimitReached(true);
+      } else {
+        const errorMsg = { id: Date.now(), sender: 'bot', text: 'Sorry, something went wrong.' };
+        setMessages(prev => [...prev, errorMsg]);
+      }
     } finally {
       setIsTyping(false);
     }
@@ -153,7 +167,24 @@ const ChatComponent = () => {
               <h4 className='m-0 py-2'>Deep Dive</h4>
             </div>
           
-            <button className="btn btn-sm btn-outline-secondary rounded-pill px-3" style={{ fontSize: '0.75rem' }}>Feedback</button>
+              <div className="d-flex justify-content-between align-items-center px-3 mt-3">
+                <button 
+                  className="btn btn-sm btn-outline-secondary rounded-pill px-3" 
+                  style={{ fontSize: '0.75rem' }}
+                  onClick={() => setShowFeedback(true)}
+                >
+                  Feedback
+                </button>
+              </div>
+
+              {showFeedback && (
+                <div className="position-fixed top-0 start-0 end-0 bottom-0 d-flex justify-content-center align-items-start p-1 overflow-auto" style={{backgroundColor: 'rgba(0,0,0,0.8)', zIndex: 1050}}>
+                  <FeedbackForm 
+                    userId={userId} 
+                    onClose={() => setShowFeedback(false)} 
+                  />
+                </div>
+              )}
 
           </div>
             {/* Header */}
@@ -218,7 +249,7 @@ const ChatComponent = () => {
                       className="btn btn-sm btn-outline-secondary rounded-pill text-nowrap"
                       onClick={() => setInputValue(suggestion)}
                       type="button"
-                      disabled={isDeepDiveDisabled} // Disable suggestions if profile is Basic
+                      disabled={isDeepDiveDisabled || isLimitReached} // Disable suggestions if profile is Basic or limit reached
                     >
                       {suggestion}
                     </button>
@@ -228,7 +259,7 @@ const ChatComponent = () => {
                 <textarea
                     ref={textareaRef}
                     className="form-control"
-                    placeholder={isDeepDiveDisabled ? "Complete the profile to begin." : "New message..."}
+                    placeholder={isLimitReached ? "Daily limit reached. Come back tomorrow." : (isDeepDiveDisabled ? "Complete the profile to begin." : "New message...")}
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyDown={(e) => {
@@ -239,9 +270,9 @@ const ChatComponent = () => {
                     }}
                     rows={1}
                     style={{ resize: 'none', overflow: 'hidden', minHeight: '40px', maxHeight: '150px' }}
-                    disabled={isDeepDiveDisabled} // Disable textarea if profile is Basic
+                    disabled={isDeepDiveDisabled || isLimitReached} // Disable textarea if profile is Basic or limit reached
                 />
-                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled}>
+                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled || isLimitReached}>
                     <SendIcon />
                 </button>
                 </form>
