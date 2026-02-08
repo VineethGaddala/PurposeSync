@@ -3,12 +3,14 @@ import Header from '../components/Header'
 import ProfileCompletion from '../components/ProfileCompletion'
 import TabbingComponent from '../components/TabbingComponent'
 import { useAuth } from '../components/useAuth';
+import FeedbackForm from '../components/FeedbackForm';
 // import api from '../api';
 
 
 function Home() {
   const [profileProgress, setProfileProgress] = useState(null);
-  const { profileStatus } = useAuth();
+  const [showFeedback, setShowFeedback] = useState(false);
+  const { profileStatus, userId } = useAuth();
 
   useEffect(() => {
     if (profileStatus) {
@@ -53,12 +55,47 @@ function Home() {
     };
   }, [profileProgress]);
 
+  // Effect to prevent background scrolling when the feedback modal is open
+  useEffect(() => {
+    if (showFeedback) {
+      const originalStyle = window.getComputedStyle(document.body).overflow;
+      document.body.style.overflow = 'hidden';
+      
+      // Cleanup function to restore scrolling when the modal is closed or the component unmounts
+      return () => {
+        document.body.style.overflow = originalStyle;
+      };
+    }
+  }, [showFeedback]);
+
   return (
     <>
       <Header />
+      
       <ProfileCompletion progress={profileProgress} />
+
+      <div className="d-flex justify-content-between align-items-center px-3 mt-3">
+        <h5 className="m-0 fw-bold" style={{ color: '#e0e0e0' }}>Story Mode</h5>
+        <button 
+          className="btn btn-sm btn-outline-secondary rounded-pill px-3" 
+          style={{ fontSize: '0.75rem' }}
+          onClick={() => setShowFeedback(true)}
+        >
+          Feedback
+        </button>
+      </div>
+
       {/* <CardList /> */}
       <TabbingComponent />
+
+      {showFeedback && (
+        <div className="position-fixed top-0 start-0 end-0 bottom-0 d-flex justify-content-center align-items-start p-1 overflow-auto" style={{backgroundColor: 'rgba(0,0,0,0.8)', zIndex: 1050}}>
+          <FeedbackForm 
+            userId={userId} 
+            onClose={() => setShowFeedback(false)} 
+          />
+        </div>
+      )}
     </>
   )
 }

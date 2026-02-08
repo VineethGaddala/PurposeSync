@@ -141,15 +141,21 @@ const ChatComponent = () => {
         {/* <Header /> */}
         <div className="chat-container d-flex flex-column py-2 " style={{ height: 'calc(100vh )' }}>
           <div 
-            className="d-flex align-items-center gap-2 " 
-            onClick={() => navigate(-1)} 
-            style={{ cursor: 'pointer' }}
+            className="d-flex align-items-center justify-content-between gap-2 pb-2 pe-2 " 
           >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          <h4 className='m-0 py-2'>Deep Dive</h4>
-        </div>
+            <div className="d-flex align-items-center gap-2"
+              onClick={() => navigate(-1)} 
+              style={{ cursor: 'pointer' }}
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+              <h4 className='m-0 py-2'>Deep Dive</h4>
+            </div>
+          
+            <button className="btn btn-sm btn-outline-secondary rounded-pill px-3" style={{ fontSize: '0.75rem' }}>Feedback</button>
+
+          </div>
             {/* Header */}
             
             {isDeepDiveDisabled ? (

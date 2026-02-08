@@ -1,0 +1,259 @@
+/* --- Overlay & Glass Effect --- */
+.feedback-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6); /* Dim background */
+  backdrop-filter: blur(8px); /* The modern "Frosted" look */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+/* --- The Card --- */
+.feedback-card {
+  background: #1e1e40; /* Very dark blue-grey */
+  border: 1px solid #2a2d3d;
+  width: 100%;
+  max-width: 420px;
+  /* border-radius: 20px; */
+  padding: 1rem;
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.05); /* Subtle inner border */
+  position: relative;
+  color: #fff;
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  padding-top: 2rem;
+  margin: 6px;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Header --- */
+.feedback-header h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0;
+  background: linear-gradient(135deg, #fff 0%, #a5a5a5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.feedback-header p {
+  color: #888b9c;
+  font-size: 0.875rem;
+  margin-top: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+/* --- Close Button --- */
+.close-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 1rem;
+  background: transparent;
+  border: none;
+  color: #555;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 50%;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+/* --- Form Groups --- */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #d1d5db;
+  margin-bottom: 0.75rem;
+}
+
+.label-icon {
+  font-size: 1.1rem;
+}
+
+.inline-icon {
+  color: #6366f1;
+}
+
+/* --- Stars --- */
+.star-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.star-icon {
+  color: #2a2d3d; /* Empty star color */
+  fill: #2a2d3d;
+  cursor: pointer;
+  transition: transform 0.1s, fill 0.2s, color 0.2s;
+}
+
+.star-icon:hover {
+  transform: scale(1.15);
+}
+
+/* Story Mode Stars (Gold/Orange) */
+.star-icon.filled.story {
+  color: #fbbf24;
+  fill: #fbbf24;
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.4));
+}
+
+/* Deep Dive Stars (Purple/Blue) */
+.star-icon.filled.deep-dive {
+  color: #818cf8;
+  fill: #818cf8;
+  filter: drop-shadow(0 0 4px rgba(129, 140, 248, 0.4));
+}
+
+/* --- Inputs & Textareas --- */
+.modern-input, .modern-textarea {
+  width: 100%;
+  background: #25254d;
+  border: 1px solid #2a2d3d;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  color: #fff;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  min-height: calc(1.5em * 3 + 1rem); /* Approx 3 lines based on line-height and padding */
+}
+
+.modern-input:focus, .modern-textarea:focus {
+  outline: none;
+  border-color: #6366f1; /* Brand color */
+  background: #1a1d26;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.modern-input::placeholder, .modern-textarea::placeholder {
+  color: #4b5563;
+}
+
+/* --- Segmented Control (Yes/No) --- */
+.segmented-control {
+  display: flex;
+  background: #161922;
+  border-radius: 10px;
+  padding: 4px;
+  border: 1px solid #2a2d3d;
+}
+
+.segment-btn {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 8px;
+  border-radius: 8px;
+  color: #6b7280;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.segment-btn:hover {
+  color: #fff;
+}
+
+.segment-btn.active {
+  color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.segment-btn.active.yes {
+  background: #10b981; /* Green */
+}
+
+.segment-btn.active.no {
+  background: #ef4444; /* Red */
+}
+
+/* --- Submit Button --- */
+.submit-btn {
+  width: 100%;
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  border: none;
+  border-radius: 12px;
+  padding: 1rem;
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: transform 0.1s, box-shadow 0.2s;
+}
+
+.submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+}
+
+.submit-btn:active {
+  transform: translateY(0);
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* --- Success State --- */
+.success-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+}
+
+.success-icon-wrapper {
+  background: rgba(251, 191, 36, 0.1);
+  padding: 1.5rem;
+  border-radius: 50%;
+  margin-bottom: 1.5rem;
+}
+
+.success-star {
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+  from { transform: scale(0) rotate(-45deg); }
+  to { transform: scale(1) rotate(0); }
+}

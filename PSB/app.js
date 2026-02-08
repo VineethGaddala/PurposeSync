@@ -13,6 +13,8 @@ const exploreProfiles = require("./routes/exploreProfilesRoute");
 const connectionsRoute = require("./routes/connectionsRoute");
 const chatRoutes = require("./routes/chatRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const feedbackRoutes = require("./routes/feedbackRoutes");
+
 
 
 // --- [NEW] 1. Import HTTP and Socket.io ---
@@ -106,11 +108,9 @@ const startServer = async () => {
     app.use("/user", deepDiveRoute);
     app.use("/user", exploreProfiles);
     app.use("/user", connectionsRoute);
-    app.use("/notifications", notificationRoutes);
-
-    // [RECOMMENDATION] Change this to '/chat' to keep URLs clean (e.g., /chat/send instead of /user/send)
-    // If you keep '/user', your endpoints will be /user/send and /user/history/:id
     app.use("/chat", chatRoutes);
+    app.use("/notifications", notificationRoutes);
+    app.use("/feedback", feedbackRoutes);
 
     // --- [NEW] 6. Start the SERVER (not just app) ---
     // We change 'app.listen' to 'server.listen'
