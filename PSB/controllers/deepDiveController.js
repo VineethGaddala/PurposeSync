@@ -9,7 +9,7 @@ require('dotenv').config();
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY2);
 const model = genAI.getGenerativeModel({ 
-    model: "gemini-2.5-flash", // Using the latest stable Flash model.
+    model: "gemini-3-flash-preview", // Using the latest stable Flash model.
     systemInstruction: SYSTEM_INSTRUCTION
 });
 
