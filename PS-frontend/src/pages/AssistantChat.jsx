@@ -99,10 +99,8 @@ const ChatComponent = () => {
   const handleSendMessage = async (e) => {
     e.preventDefault();
     const userQuery = inputValue.trim();
-    if (userQuery === '') return;
-
-    // Prevent sending if profile status is 'Basic'
-    if (profileStatus === 'Basic' || isLimitReached) return;
+    // Prevent sending if input is empty, AI is already typing, or user has limitations
+    if (userQuery === '' || isTyping || profileStatus === 'Basic' || isLimitReached) return;
 
     // Optimistic UI Update (Show user message immediately)
     const userMsg = { id: Date.now(), sender: 'user', text: userQuery };
@@ -140,12 +138,11 @@ const ChatComponent = () => {
   };
 
   const suggestions = [
-    "Hi!",
-    "What do you know about me?",
     "Explain my Personality",
+    "What do you know about me?",
     "Let's explore my Career",
     "What are my Strengths?",
-    "How my next future might look like?"
+    "How my next future may look like?"
   ];
 
   const isDeepDiveDisabled = profileStatus === 'Basic';
@@ -262,15 +259,9 @@ const ChatComponent = () => {
                     placeholder={isLimitReached ? "Daily limit reached. Come back tomorrow." : (isDeepDiveDisabled ? "Complete the profile to begin." : "New message...")}
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !e.shiftKey) {
-                        e.preventDefault();
-                        handleSendMessage(e);
-                      }
-                    }}
                     rows={1}
                     style={{ resize: 'none', overflow: 'hidden', minHeight: '40px', maxHeight: '150px' }}
-                    disabled={isDeepDiveDisabled || isLimitReached} // Disable textarea if profile is Basic or limit reached
+                    disabled={isDeepDiveDisabled || isLimitReached || isTyping} // Disable textarea if profile is Basic, limit reached, or AI is typing
                 />
                 <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled || isLimitReached}>
                     <SendIcon />
