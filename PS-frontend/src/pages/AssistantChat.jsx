@@ -139,10 +139,10 @@ const ChatComponent = () => {
 
   const suggestions = [
     "Explain my Personality",
-    "What do you know about me?",
     "Let's explore my Career",
     "What are my Strengths?",
-    "How my next future may look like?"
+    "How my next future will look like?",
+    "What is my interaction style?",
   ];
 
   const isDeepDiveDisabled = profileStatus === 'Basic';
