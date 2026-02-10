@@ -49,7 +49,7 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_SKEY);
 
 // Only ONE Model needed now (The Creative Storyteller)
 const storyModel = genAI.getGenerativeModel({ 
-    model: "gemini-3-flash-preview", 
+    model: "gemini-2.0-flash", 
     systemInstruction: SYSTEM_INSTRUCTION,
     generationConfig: { responseMimeType: "application/json" } 
 });
