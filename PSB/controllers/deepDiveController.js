@@ -1,4 +1,4 @@
-const OpenAI = require('openai');
+const { GoogleGenerativeAI } = require("@google/generative-ai");
 const crypto = require('crypto');
 const AstroModel = require('../models/astroAPI_Model');
 const ChatHistoryModel = require('../models/deepDiveHistoryModel'); // Ensure this model has the new methods
@@ -6,9 +6,11 @@ const { sendNotificationToUser } = require('../controllers/notificationControlle
 const SYSTEM_INSTRUCTION = require('../utilities/prompts/deepDivePrompt'); 
 require('dotenv').config();
 
-const openai = new OpenAI({
-  baseURL: "https://openrouter.ai/api/v1",
-  apiKey: process.env.DEEP_SEEK_DD,
+// Initialize Gemini
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY2);
+const model = genAI.getGenerativeModel({ 
+    model: "gemini-3-flash-preview", // Using the latest stable Flash model.
+    systemInstruction: SYSTEM_INSTRUCTION
 });
 
 // --- 1. GET CHAT HISTORY ---
@@ -36,21 +38,16 @@ const askDeepDive = async (req, res) => {
             return res.status(400).json({ message: "Please provide a question." });
         }
 
-        // 3. Retrieve User's Personal & Astro Data from DB and check before initializing AI
+        // 2. [MODIFIED] Fetch Previous Conversation History (Sliding Window)
+        // Fetches the most recent 10 messages (5 user/bot pairs) to create a conversational context.
+        const fullHistory = await ChatHistoryModel.getHistory(id);
+        const conversationHistory = fullHistory ? fullHistory.slice(-10) : [];
+
+        // 3. Retrieve User's Personal & Astro Data from DB
         const user = await AstroModel.getAstro1Data({ id });
         if (!user ) {
             return res.status(404).json({ message: "Astrological data not found. Please calculate your chart first." });
         }
-
-        // 2. [MODIFIED] Fetch Previous Conversation History (Sliding Window)
-        // Fetches the most recent 10 messages (5 user/bot pairs) to create a conversational context.
-        const fullHistory = await ChatHistoryModel.getHistory(id);
-        const conversationHistory = fullHistory ? fullHistory.slice(-10) : []; 
-        const historyMessages = conversationHistory.map(msg => ({
-            role: msg.sender === 'user' ? 'user' : 'assistant',
-            content: msg.text
-        }));
-
         const rawData = user;
         const personalInfo = await AstroModel.findOne({ id });
     
@@ -77,29 +74,24 @@ const askDeepDive = async (req, res) => {
             current_dasha: rawData.vimsottari.current_mahadasha, 
             transits: rawData.transits, 
             sade_sati: rawData.sade_sati,
+
+            // 4. [MODIFIED] Conversation History
+            conversation_history: conversationHistory // Send the last few messages
         };
         
 
         // 5. Construct the Final Prompt
-        const userPromptContent = JSON.stringify({
+        const finalPrompt = JSON.stringify({
             USER_QUESTION: question,
             FULL_ASTRO_PROFILE: aiPayload
         });
 
-        // 6. Call OpenRouter
-        const messages = [
-            { role: 'system', content: SYSTEM_INSTRUCTION },
-            ...historyMessages,
-            { role: 'user', content: userPromptContent }
-        ];
+        // 6. Call Gemini
+        const result = await model.generateContent(finalPrompt);
+        const finalAnswerForUser = result.response.text();
 
-        const completion = await openai.chat.completions.create({
-            model: 'google/gemini-2.0-flash-001',
-            messages: messages,
-            stream: false,
-        });
+        // 7. [REMOVED] The MEMORY_LOG split logic is no longer needed with a conversational approach.
 
-        const finalAnswerForUser = completion.choices[0].message.content;
 
         // 8. Create an array of the 2 new messages for UI
         const newMessages = [
@@ -107,7 +99,7 @@ const askDeepDive = async (req, res) => {
             { id: crypto.randomUUID(), sender: 'bot', text: finalAnswerForUser, timestamp: new Date() }
         ];
 
-        // 9. [MODIFIED] Save the new messages to the history. await openai.chat.completions
+        // 9. [MODIFIED] Save the new messages to the history.
         // The model method `addMessages` now just needs to append the new messages.
         await ChatHistoryModel.addMessages(id, newMessages);
 

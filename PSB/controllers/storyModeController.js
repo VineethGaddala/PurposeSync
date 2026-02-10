@@ -1,4 +1,4 @@
-const OpenAI = require('openai');
+const { GoogleGenerativeAI } = require("@google/generative-ai");
 const AstroModel = require('../models/astroAPI_Model');
 const Story = require('../models/storyModeModel');
 const SYSTEM_INSTRUCTION = require('../utilities/prompts/storyModePrompt');
@@ -45,9 +45,13 @@ const safeJsonParse = (str) => {
     }
 };
 
-const openai = new OpenAI({
-  baseURL: "https://openrouter.ai/api/v1",
-  apiKey: process.env.DEEP_SEEK_DD,
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_SKEY);
+
+// Only ONE Model needed now (The Creative Storyteller)
+const storyModel = genAI.getGenerativeModel({ 
+    model: "gemini-3-flash-preview", 
+    systemInstruction: SYSTEM_INSTRUCTION,
+    generationConfig: { responseMimeType: "application/json" } 
 });
 
 const generateStory = async(req, res) => {    
@@ -88,19 +92,8 @@ const generateStory = async(req, res) => {
         };
 
         // 3. Generate Story Narrative (Creative AI)
-        const messages = [
-            { role: 'system', content: SYSTEM_INSTRUCTION },
-            { role: 'user', content: JSON.stringify(aiPayload) }
-        ];
-
-        const completion = await openai.chat.completions.create({
-            model: 'google/gemini-2.0-flash-001', 
-            messages: messages,
-            response_format: { type: 'json_object' },
-            stream: false,
-        });
-
-        const rawResponseText = completion.choices[0].message.content;
+        const result = await storyModel.generateContent(JSON.stringify(aiPayload));
+        const rawResponseText = result.response.text();
         const storyData = safeJsonParse(rawResponseText);
 
         if (!storyData) {
