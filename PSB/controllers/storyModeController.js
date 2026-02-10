@@ -94,7 +94,7 @@ const generateStory = async(req, res) => {
         ];
 
         const completion = await openai.chat.completions.create({
-            model: 'google/gemini-3-flash-preview', // This model is good with JSON
+            model: 'google/gemini-2.0-flash-001', 
             messages: messages,
             response_format: { type: 'json_object' },
             stream: false,

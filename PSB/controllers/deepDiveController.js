@@ -94,7 +94,7 @@ const askDeepDive = async (req, res) => {
         ];
 
         const completion = await openai.chat.completions.create({
-            model: 'google/gemini-3-flash-preview',
+            model: 'ggoogle/gemini-2.0-flash-001',
             messages: messages,
             stream: false,
         });
