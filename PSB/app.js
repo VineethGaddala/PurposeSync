@@ -1,7 +1,3 @@
-const dns = require('dns');
-// ⚠️ GLOBAL FIX: Force Node.js to use IPv4 first for EVERYTHING
-dns.setDefaultResultOrder('ipv4first');
-
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
