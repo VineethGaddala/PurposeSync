@@ -6,6 +6,11 @@ const pool = new Pool({
   database: process.env.DB_NAME,
   password: process.env.DB_PASSWORD,
   port: process.env.DB_PORT,
+  // 👇 THIS PART IS REQUIRED FOR SUPABASE
+  family: 4, // IPv4
+  ssl: {
+    rejectUnauthorized: false 
+  }
 });
 
 module.exports = {
