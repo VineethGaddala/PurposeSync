@@ -24,6 +24,7 @@ import ExplorePage from './pages/ExplorePage.jsx';
 import NotificationsPage from './pages/NotificationsPage.jsx';
 import UserChatComponent from './pages/UserChat.jsx';
 import ManifestoPage from './pages/ManifestoPage.jsx';
+import LandingPage from './pages/LandingPage.jsx';
 
 import PWAInstallPrompt from './components/PWAInstallPrompt.jsx';
 import PushSubscriptionManager from './components/PushSubscriptionManager.jsx';
@@ -48,11 +49,7 @@ let allRoutes = createBrowserRouter([
     children: [
       {
         path: "/",
-        element: (
-          <ProtectedRoute>
-            <Home />
-          </ProtectedRoute>
-        ),
+        element: <LandingPage />,
       },
       {
         path: "/auth/signup",

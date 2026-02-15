@@ -1,4 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../components/useAuth';
 
 const PWAInstallContext = createContext(null);
@@ -16,6 +17,7 @@ export function PWAInstallProvider({ children }) {
   const [isAppInstalled, setIsAppInstalled] = useState(false);
   const [showInstallPrompt, setShowInstallPrompt] = useState(false);
   const { isAuthenticated } = useAuth();
+  const location = useLocation();
 
   useEffect(() => {
     const beforeInstallHandler = (e) => {
@@ -68,8 +70,13 @@ export function PWAInstallProvider({ children }) {
     setShowInstallPrompt(false); // Hide prompt after user interaction
   };
 
+  // We should not show any install prompts on the public-facing landing page.
+  const isLandingPage = location.pathname === '/';
+  const isLoginPage = location.pathname === '/auth/login';
+  const isSignugPage = location.pathname === '/auth/signup';
+
   const value = {
-    showInstallButton: !!deferredPrompt && !isAppInstalled,
+    showInstallButton: !!deferredPrompt && !isAppInstalled && !isLandingPage && !isLoginPage && !isSignugPage,
     showInstallPrompt, 
     isAppInstalled, // Make installation status available to consumers 
     handleInstallClick,

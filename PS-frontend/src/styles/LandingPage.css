@@ -1,0 +1,173 @@
+/* 
+  Using CSS variables for consistency. This makes it easier to update the theme
+  across the entire application if these were defined globally.
+*/
+
+:root {
+  --slate-900: #0f172a;
+  --slate-800: #1e293b;
+  --slate-700: #334155;
+  --slate-200: #e2e8f0;
+  --indigo-600: #4f46e5;
+  --indigo-700: #4338ca;
+  --indigo-400: #818cf8;
+  --cyan-400: #67e8f9;
+  --slate-light: #f8f9fa;
+}
+
+.landing-page-wrapper {
+  background-color: var(--slate-900);
+  color: var(--slate-200);
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* --- Navbar --- */
+.landing-navbar-brand {
+  color: var(--indigo-400);
+}
+
+.nav-link-landing {
+  color: rgba(226, 232, 240, 0.75); /* slate-200 with 75% opacity */
+  text-decoration: none;
+  transition: color 0.2s ease-in-out;
+  background: none;
+  border: none;
+  font-weight: 500;
+}
+
+.nav-link-landing:hover {
+  color: var(--slate-light);
+}
+
+.btn-get-started {
+  background-color: var(--indigo-600);
+  border-color: var(--indigo-600);
+  padding: 8px 20px;
+  border-radius: 50px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+}
+
+.btn-get-started:hover {
+  background-color: var(--indigo-700);
+  border-color: var(--indigo-700);
+}
+
+/* --- Hero Section --- */
+.hero-text-gradient {
+  background: -webkit-linear-gradient(45deg, var(--indigo-400), var(--cyan-400));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.btn-landing-secondary {
+  background-color: var(--slate-light);
+  color: var(--slate-900);
+  padding: 12px 30px;
+  border-radius: 50px;
+  font-weight: 700;
+  border: none;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.btn-landing-secondary:hover {
+    background-color: #e9ecef; /* a bit darker */
+}
+
+/* --- Philosophy Section --- */
+.philosophy-section {
+  background: rgba(30, 41, 59, 0.4);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.philosophy-card {
+  background-color: var(--slate-900);
+  border: 1px solid var(--slate-700);
+}
+
+/* --- Features Section --- */
+.feature-card.card {
+  background-color: var(--slate-800);
+  border: 1px solid var(--slate-700);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* .feature-card.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+} */
+
+/* --- User Flow / How It Works Section --- */
+.user-flow-timeline {
+  position: relative;
+}
+
+/* The vertical line connecting the steps */
+.user-flow-timeline::before {
+  content: '';
+  position: absolute;
+  top: 20px; /* Start below the top of the first number */
+  bottom: 20px; /* End above the bottom of the last number */
+  left: 19px; /* Center of the 40px number circle */
+  width: 2px;
+  background-color: var(--slate-700);
+}
+
+.flow-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start; /* Align items to the top */
+  margin-bottom: 40px;
+}
+
+.flow-step:last-child {
+  margin-bottom: 0;
+}
+
+.flow-step-number {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--slate-800);
+  border: 2px solid var(--slate-700);
+  color: var(--indigo-400);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  flex-shrink: 0; /* Prevent the circle from shrinking */
+}
+
+.flow-step-content {
+  padding-left: 20px;
+  padding-top: 5px; /* Align text nicely with the circle */
+}
+
+/* --- Footer --- */
+.btn-landing-primary {
+  background-color: var(--indigo-600);
+  border-color: var(--indigo-600);
+  padding: 12px 30px;
+  border-radius: 50px;
+  font-weight: 600;
+  transition: background-color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+}
+
+.btn-landing-primary:hover {
+  background-color: var(--indigo-700);
+  border-color: var(--indigo-700);
+}
+
+.footer-section{
+  
+  background: rgba(30, 41, 59, 0.4); 
+  border-top: 1px solid rgba(255,255,255,0.1);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}

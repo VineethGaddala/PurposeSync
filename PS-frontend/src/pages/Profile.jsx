@@ -301,7 +301,7 @@ export default function App() {
 
   const handleLogout = () => {
     localStorage.removeItem('token');
-    navigate('/auth/login');
+    navigate('/');
   };
 
   const handleToggleNotifications = () => {
