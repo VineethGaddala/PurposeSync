@@ -81,7 +81,7 @@ const LandingPage = () => {
           <div className="col-md-8">
             <p className="lead  mb-5"
             style={{opacity:'80%'}}>
-              We help you understand your true self using ancient Astrology and modern Psychology — so your direction and potential become clear.
+              We help you understand your true self — so your awareness and direction become clear.
             </p>
           </div>
         </div>

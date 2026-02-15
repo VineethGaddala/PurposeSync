@@ -2,6 +2,15 @@ const bcrypt = require('bcryptjs');
 const pool = require('../utilities/db'); // Assuming you have a db.js file that exports a pg pool
  
 const User = {
+  async countSignupsToday() {
+    const query = {
+      // Counts users created on the current date. Assumes a `created_at` column with a timestamp exists.
+      text: 'SELECT COUNT(*) FROM users WHERE created_at::date = CURRENT_DATE',
+    };
+    const { rows } = await pool.query(query);
+    return parseInt(rows[0].count, 10);
+  },
+
   async create({ fullName, email, password }) { 
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);

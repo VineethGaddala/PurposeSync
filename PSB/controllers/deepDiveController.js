@@ -9,9 +9,11 @@ require('dotenv').config();
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY2);
 const model = genAI.getGenerativeModel({ 
-    model: "gemini-3-flash-preview", // Using the latest stable Flash model.
+    model: "gemini-2.5-flash", // Using the latest stable Flash model.
     systemInstruction: SYSTEM_INSTRUCTION
 });
+
+const DEEP_DIVE_QUERY_LIMIT = 4;
 
 // --- 1. GET CHAT HISTORY ---
 const getChatHistory = async (req, res) => {
@@ -38,12 +40,18 @@ const askDeepDive = async (req, res) => {
             return res.status(400).json({ message: "Please provide a question." });
         }
 
-        // 2. [MODIFIED] Fetch Previous Conversation History (Sliding Window)
+        // 2. Rate Limiting Check
+        const queryCount = await ChatHistoryModel.countUserQueries(id);
+        if (queryCount >= DEEP_DIVE_QUERY_LIMIT) {
+            return res.status(429).json({ message: "You have used all your initial Deep Dive queries. Thank you for exploring your purpose with us!" });
+        }
+
+        // 3. Fetch Previous Conversation History (Sliding Window)
         // Fetches the most recent 10 messages (5 user/bot pairs) to create a conversational context.
         const fullHistory = await ChatHistoryModel.getHistory(id);
         const conversationHistory = fullHistory ? fullHistory.slice(-10) : [];
 
-        // 3. Retrieve User's Personal & Astro Data from DB
+        // 4. Retrieve User's Personal & Astro Data from DB
         const user = await AstroModel.getAstro1Data({ id });
         if (!user ) {
             return res.status(404).json({ message: "Astrological data not found. Please calculate your chart first." });
@@ -80,45 +88,55 @@ const askDeepDive = async (req, res) => {
         };
         
 
-        // 5. Construct the Final Prompt
+        // 5. Construct the Final Prompt for Gemini
         const finalPrompt = JSON.stringify({
             USER_QUESTION: question,
             FULL_ASTRO_PROFILE: aiPayload
         });
 
-        // 6. Call Gemini
+        // 6. Call Gemini API
         const result = await model.generateContent(finalPrompt);
         const finalAnswerForUser = result.response.text();
 
-        // 7. [REMOVED] The MEMORY_LOG split logic is no longer needed with a conversational approach.
+        // 7. The MEMORY_LOG split logic is no longer needed with a conversational approach.
 
 
-        // 8. Create an array of the 2 new messages for UI
+        // 8. Create an array of the new messages for UI
         const newMessages = [
             { id: crypto.randomUUID(), sender: 'user', text: question, timestamp: new Date() },
             { id: crypto.randomUUID(), sender: 'bot', text: finalAnswerForUser, timestamp: new Date() }
         ];
 
-        // 9. [MODIFIED] Save the new messages to the history.
+        // 9. Save the new messages to the history.
         // The model method `addMessages` now just needs to append the new messages.
         await ChatHistoryModel.addMessages(id, newMessages);
 
-        // 10. Send Push Notification to User
+        // 10. Send a Push Notification to the User
         await sendNotificationToUser(id, {
             title: 'Deep Dive Response Ready',
             body: `Your answer to: "${question}" is ready.`,
             url: 'https://purposesync.onrender.com/user/AssistantChat' // Directs the user to their Deep Dive history
         });
 
-        // 11. Return Clean Response to Frontend
+        // 11. Return the clean response to the Frontend
         res.status(200).json({ 
             answer: finalAnswerForUser,
             status: "success"
         });
 
     } catch (err) {
-        console.error("Deep Dive Error:", err);
-        res.status(500).json({ message: "Failed to generate answer. Please try again." });
+        console.error("Deep Dive Error:", err.message);
+        // A "fetch failed" TypeError typically indicates a network-level issue.
+        // Logging the 'cause' can provide more specific details (e.g., DNS resolution, connection refused).
+        if (err.cause) {
+            console.error("Underlying Cause:", err.cause);
+        }
+
+        if (err instanceof TypeError && err.message.includes('fetch failed')) {
+            // Return a 503 Service Unavailable for network-related issues.
+            return res.status(503).json({ message: "The AI service is temporarily unavailable due to a network issue. Please try again later." });
+        }
+        res.status(500).json({ message: "An unexpected error occurred while generating an answer. Please try again." });
     }
 };
 

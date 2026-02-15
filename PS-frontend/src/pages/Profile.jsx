@@ -138,7 +138,7 @@ export default function App() {
         work_tags: profileData.work_tags || []
       });
 
-      // Set Profile
+      // Set Profile Status
       const data = {
         id: profileData.userid,
         img: profileData.avatar_url || DefaultAvatar,
@@ -343,10 +343,19 @@ export default function App() {
   return (
     <> 
       <Header /> 
-      {showLoader ? (
+      {profileStatus === 'Basic' ? (
+        <Container className="d-flex flex-column align-items-center justify-content-center" >
+          <ProfileCompletion progress={profileProgress} />
+          <div className="text-center mt- p-4 rounded shadow-sm" style={{  maxWidth: '350px', minHeight:'51vh' }}>
+            <h5 className="mt-2 mb-3 fw-bold">Your Profile</h5>
+            <p className="mb-0 text-secondary">
+              Complete your profile generation to view your full profile and traits.
+            </p>
+          </div>
+        </Container>
+      ) : showLoader ? (
         <ProfileSkeleton />
       ) : (
-      (userId || profileStatus === 'completed' || profileStatus === 'hide') ? (
         <>
           <div className="min-vh-90 text-white ">
             <div className="container pb-3" style={{ maxWidth: '420px' }}>
@@ -563,17 +572,6 @@ export default function App() {
             onHide={() => setShowNotificationHelp(false)} 
           />
         </>
-      ) : (
-        <Container className="d-flex flex-column align-items-center justify-content-center" style={{ height: 'calc(100vh - 90px)' }}>
-          <ProfileCompletion progress={profileProgress} />
-          <div className="text-center mt- p-4 rounded shadow-sm" style={{  maxWidth: '350px', minHeight:'51vh' }}>
-            <h5 className="mt-2 mb-3 fw-bold">Your Profile</h5>
-            <p className="mb-0 text-secondary">
-              Complete your profile generation to view your full profile and traits.
-            </p>
-          </div>
-        </Container>
-        )
       )}
     </>
   );

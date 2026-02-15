@@ -37,6 +37,8 @@ const ChatComponent = () => {
   const [showFeedback, setShowFeedback] = useState(false);
   const { userId } = useAuth();
   
+  const DEEP_DIVE_QUERY_LIMIT = 4;
+  
 
   
   useEffect(() => {
@@ -44,7 +46,14 @@ const ChatComponent = () => {
         try {
             const res = await api.get('/user/DeepDive/history');
             if (res.data.messages && res.data.messages.length > 0) {
-                setMessages(res.data.messages);
+                const historyMessages = res.data.messages;
+                setMessages(historyMessages);
+
+                // Check query count from history to set initial limit state
+                const userQueryCount = historyMessages.filter(m => m.sender === 'user').length;
+                if (userQueryCount >= DEEP_DIVE_QUERY_LIMIT) {
+                    setIsLimitReached(true);
+                }
             } else {
               if(profileStatus === 'Basic'){
                 setMessages([{ id: 1, sender: 'bot', text: 'Complete the profile to get started.' }]);
@@ -56,7 +65,7 @@ const ChatComponent = () => {
     };
 
     fetchHistory();
-  }, []); // Empty dependency array = runs once on mount
+  }, [profileStatus]); // Rerun if profile status changes
 
   // Effect to get profile status from token
   useEffect(() => {
@@ -100,20 +109,34 @@ const ChatComponent = () => {
     e.preventDefault();
     const userQuery = inputValue.trim();
     // Prevent sending if input is empty, AI is already typing, or user has limitations
-    if (userQuery === '' || isTyping || profileStatus === 'Basic' || isLimitReached) return;
+    if (userQuery === '' || isTyping || profileStatus === 'Basic') return;
 
     // Optimistic UI Update (Show user message immediately)
     const userMsg = { id: Date.now(), sender: 'user', text: userQuery };
     setMessages(prev => [...prev, userMsg]);
-
     setInputValue('');
+
+    // If the limit is already reached on the client, show a message and stop.
+    if (isLimitReached) {
+      const limitMsg = {
+        id: Date.now() + 1,
+        sender: 'bot',
+        text: "You have used all your initial Deep Dive queries. Thank you for exploring your purpose with us!"
+      };
+      // Add a small delay to simulate a response
+      setTimeout(() => {
+        setMessages(prev => [...prev, limitMsg]);
+      }, 300);
+      return; // Stop here, don't make an API call
+    }
+
     setIsTyping(true);
 
     try {
       const response = await api.post('/user/DeepDive', { question: userQuery });
 
       const botMsg = {
-        id: Date.now() + 1,
+        id: Date.now() + 1, // Use +1 to avoid key collision with user message
         sender: 'bot',
         text: response.data.answer,
       };
@@ -121,15 +144,16 @@ const ChatComponent = () => {
     } catch (error) {
       console.error("Error sending message:", error);
       if (error.response && error.response.status === 429) {
-        const limitMsg = { 
-          id: Date.now(), 
-          sender: 'bot', 
-          text: "You've reached the daily AI chat limit. We're glad you're finding it useful! Please come back tomorrow for more insights." 
+        const limitMsg = {
+          id: Date.now() + 1,
+          sender: 'bot',
+          text: error.response.data.message || "You have reached your query limit for Deep Dive."
         };
         setMessages(prev => [...prev, limitMsg]);
         setIsLimitReached(true);
       } else {
-        const errorMsg = { id: Date.now(), sender: 'bot', text: 'Sorry, something went wrong.' };
+        const messageText = error.response?.data?.message || 'Sorry, something went wrong. Please try again.';
+        const errorMsg = { id: Date.now() + 1, sender: 'bot', text: messageText };
         setMessages(prev => [...prev, errorMsg]);
       }
     } finally {
@@ -245,7 +269,7 @@ const ChatComponent = () => {
                       className="btn btn-sm btn-outline-secondary rounded-pill text-nowrap"
                       onClick={() => setInputValue(suggestion)}
                       type="button"
-                      disabled={isDeepDiveDisabled || isLimitReached} // Disable suggestions if profile is Basic or limit reached
+                      disabled={isDeepDiveDisabled} // Disable suggestions if profile is Basic
                     >
                       {suggestion}
                     </button>
@@ -255,14 +279,14 @@ const ChatComponent = () => {
                 <textarea
                     ref={textareaRef}
                     className="form-control"
-                    placeholder={isLimitReached ? "Daily limit reached. Come back tomorrow." : (isDeepDiveDisabled ? "Complete the profile to begin." : "New message...")}
+                    placeholder={isDeepDiveDisabled ? "Complete the profile to begin." : "Ask a detailed Query..."}
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     rows={1}
                     style={{ resize: 'none', overflow: 'hidden', minHeight: '40px', maxHeight: '150px' }}
-                    disabled={isDeepDiveDisabled || isLimitReached || isTyping} // Disable textarea if profile is Basic, limit reached, or AI is typing
+                    disabled={isDeepDiveDisabled || isTyping} // Disable textarea if profile is Basic or AI is typing
                 />
-                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled || isLimitReached}>
+                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled}>
                     <SendIcon />
                 </button>
                 </form>

@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import '../styles/ExplorePage.css';
 import api from '../api';
 import Header from '../components/Header';
+import { useAuth } from '../components/useAuth';
+import ProfileCompletion from '../components/ProfileCompletion';
+import { Container } from 'react-bootstrap';
 import DefaultAvatar from '../assets/icons/avatar_3.svg';
 
 
@@ -12,6 +15,8 @@ export default function ExplorePage() {
   const [suggestionsData, setSuggestionsData] = useState([]);
   const [originalSuggestions, setOriginalSuggestions] = useState([]);
   const navigate = useNavigate();
+  const { profileStatus } = useAuth();
+  const [profileProgress, setProfileProgress] = useState(null);
 
   // Initial fetch of profiles
   const profilesDB = async () => {
@@ -71,8 +76,29 @@ export default function ExplorePage() {
   };
 
   useEffect(() => {
-    profilesDB();
-  }, []);
+    if (profileStatus) {
+      switch(profileStatus){
+        case 'basic':
+          setProfileProgress(51);
+          break;
+        case 'completed':
+          setProfileProgress(95);
+          break;
+        case 'hide':
+          setProfileProgress(110);
+          break;
+        default:
+          setProfileProgress(51);
+          break;
+      }   
+    }
+  }, [profileStatus]);
+
+  useEffect(() => {
+    if (profileStatus && profileStatus !== 'basic') {
+      profilesDB();
+    }
+  }, [profileStatus]);
 
   // Effect to handle sorting when the filter changes
   useEffect(() => {
@@ -108,6 +134,23 @@ const getStatusColor = (score) => {
   if (score >= 60) return 'status-blue';  // Medium match
   return 'status-orange';                 // Low match
 };
+
+  if (profileStatus === 'Basic') {
+    return (
+      <>
+        <Header />
+        <Container className="d-flex flex-column align-items-center justify-content-center" >
+          <ProfileCompletion progress={profileProgress} />
+          <div className="text-center mt-4 p-4 rounded shadow-sm" style={{ maxWidth: '350px' }}>
+            <h5 className="mt-2 mb-3 fw-bold">Explore Connections</h5>
+            <p className="mb-0 text-secondary">
+              Complete your profile generation to explore and connect with like-minded people.
+            </p>
+          </div>
+        </Container>
+      </>
+    );
+  }
  
   return (
     <>

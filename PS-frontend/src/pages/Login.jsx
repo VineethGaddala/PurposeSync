@@ -49,7 +49,7 @@ export default function Login() {
 
   return (
     <div className="login-container-wrapper d-flex justify-content-center align-items-start">
-      <div className="text-center d-flex flex-column justify-content-center align-items-center mt-4" style={{minWidth:"25%"}}>
+      <div className="text-center d-flex flex-column justify-content-center align-items-center mt-4" style={{minWidth:"75%"}}>
         
         {/* App Logo/Name */}
         <h5 className="logo-title">PurposeSync</h5>
@@ -57,7 +57,7 @@ export default function Login() {
 
         {/* Login Form Card */}
         <div className="login-card p-4 p-md-5 pb-5">
-          <h5 className="signup-title mb-4 text-start ">Login</h5>
+          <h5 className="signup-title mb-1 text-start ">Login</h5>
 
           <form onSubmit={handleSignIn} method='POST'>
             {/* Error Message Display */}
@@ -67,9 +67,9 @@ export default function Login() {
               </div>
             )}
 
-            <div className="d-flex flex-column form-background gap-3">
+            <div className="d-flex flex-column form-background gap-1">
               {/* Email Input */}
-              <div className="form-group text-start">
+              <div className="form-group mt-2 text-start">
                 <label htmlFor="emailInput" className="form-label">Email</label>
                 <input
                   type="email"
@@ -83,7 +83,7 @@ export default function Login() {
               </div>
 
               {/* Password Input */}
-              <div className="form-group text-start mt-3">
+              <div className="form-group text-start mt-1">
                 <label htmlFor="passwordInput" className="form-label">Password</label>
                 <input
                   type="password"

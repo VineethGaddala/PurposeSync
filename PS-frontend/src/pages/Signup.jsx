@@ -68,8 +68,11 @@ export default function SignUp() {
         navigate('/user/home'); // Navigate to a protected route, not back to login
       }
     } catch (err) {
-      // Check for a 409 Conflict status, which we'll interpret as "user already exists".
-      if (err.response && err.response.status === 409) {
+      // Check for a 429 Too Many Requests status, which we'll interpret as a rate limit hit.
+      if (err.response && err.response.status === 429) {
+        setError("Today's registration limits are completed. Please try again tomorrow.");
+      } else if (err.response && err.response.status === 409) {
+        // Check for a 409 Conflict status, which we'll interpret as "user already exists".
         setError('An account with this email already exists. Please log in.');
       } else {
         // For other errors

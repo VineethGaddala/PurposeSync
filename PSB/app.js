@@ -98,6 +98,9 @@ const startServer = async () => {
     });
 
     // Routes
+    app.get('/ping', (req, res) => {
+      res.status(200).send('Pong! 🏓');
+    });
     app.use("/auth", authRoutes);
     app.use("/user", astr_inputRoutes);
     app.use("/user", astroAPI_Routes);

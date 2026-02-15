@@ -8,8 +8,16 @@ exports.signup = async (req, res) => {
   
   const { fullName, email, password } = req.body;
 
-
   try {
+    // Check daily signup limit before proceeding
+    const signupCount = await User.countSignupsToday();
+    const DAILY_SIGNUP_LIMIT = 5;
+
+    if (signupCount >= DAILY_SIGNUP_LIMIT) {
+      // 429 Too Many Requests is an appropriate status code for rate limiting.
+      return res.status(429).json({ message: "Today's registration limits are completed. Please try again tomorrow." });
+    }
+
     //create a new user if no duplicates are present
     const newUser = await User.create({ fullName, email, password });
 
