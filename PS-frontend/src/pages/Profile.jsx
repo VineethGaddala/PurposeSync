@@ -275,6 +275,12 @@ export default function App() {
       
       handleCloseEditModal();
       
+      // Check for and display bonus credit notification from the backend.
+      if (res.data.bonus_awarded && res.data.bonus_awarded > 0) {
+        // The backend handles the logic for awarding a bonus on the first profile picture upload.
+        alert(`Congratulations! You've earned ${res.data.bonus_awarded} bonus credit for completing your profile!`);
+      }
+
       if (isUsernameChanged) {
         // Optional: Success message specific to username
         // alert("Profile updated! Note: Username change cooldown is now active.");

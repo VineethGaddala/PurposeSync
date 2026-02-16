@@ -1,5 +1,6 @@
 const Tags = require('../models/tagsModel');
 const ProfileModel = require('../models/profilesModel'); // Import ProfileModel
+const pool = require('../utilities/db');
 
 
 const updateTagsData = async (req, res) => {
@@ -65,6 +66,7 @@ const updateProfile = async (req, res) => {
         const { fullname, occupation, bio, username } = req.body;
 
         // Multer puts the file info in req.file (if uploaded)
+        let bonusAwarded = 0;
         let avatarUrl = null;
         if (req.file) {
             avatarUrl = req.file.path; // The Cloudinary URL
@@ -83,7 +85,28 @@ const updateProfile = async (req, res) => {
             return res.status(404).json({ message: "Profile not found." });
         }
 
-        res.status(200).json(updatedProfile);
+        // If profile update is successful AND a new avatar was uploaded, check for and award bonus
+        if (avatarUrl) {
+            // 1. Check if user is eligible for the bonus
+            const userResult = await pool.query(
+                'SELECT is_profile_bonus_claimed FROM users WHERE userid = $1',
+                [userId]
+            );
+
+            // 2. If eligible, award the credit and mark the bonus as claimed
+            if (userResult.rows.length > 0 && !userResult.rows[0].is_profile_bonus_claimed) {
+                bonusAwarded = 1; // Award 1 credit
+                await pool.query(
+                    'UPDATE users SET credits = credits + $1, is_profile_bonus_claimed = true WHERE userid = $2',
+                    [bonusAwarded, userId]
+                );
+            }
+        }
+
+        // 3. Add bonus info to the response for the frontend to display a notification
+        const responseData = { ...updatedProfile, bonus_awarded: bonusAwarded };
+
+        res.status(200).json(responseData);
     } catch (err) {
         console.error("Update Error:", err);
         // Handle custom errors with status codes from the model

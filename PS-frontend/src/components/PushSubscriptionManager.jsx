@@ -23,7 +23,7 @@ const PushSubscriptionManager = () => {
 
   return (
     <div 
-      className="push-notification-banner text-center p-2 mx-1 mx-md-5 shadow-sm d-flex justify-content-center align-items-center" 
+      className="push-notification-banner text-center p-2 mx-1 mx-md-5 shadow-sm d-flex justify-content-center align-items-center gap-2" 
       style={{ 
         position: 'fixed', 
         top: '90px', 
@@ -38,6 +38,8 @@ const PushSubscriptionManager = () => {
       }}
     >
       <p className="mb-0 me-3">Stay updated with real-time notifications!</p>
+      
+      <button className="btn btn-outline-secondary btn-sm" onClick={handleDismiss}>Dismiss</button>
       <button 
         className="btn btn-primary btn-sm me-2" 
         style={{ backgroundColor: '#7f6edc', border: 'none' }} 
@@ -45,7 +47,6 @@ const PushSubscriptionManager = () => {
       >
         Enable
       </button>
-      <button className="btn btn-outline-secondary btn-sm" onClick={handleDismiss}>Dismiss</button>
     </div>
   );
 };

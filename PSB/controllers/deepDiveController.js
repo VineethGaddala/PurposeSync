@@ -2,6 +2,7 @@ const { GoogleGenerativeAI } = require("@google/generative-ai");
 const crypto = require('crypto');
 const AstroModel = require('../models/astroAPI_Model');
 const ChatHistoryModel = require('../models/deepDiveHistoryModel'); // Ensure this model has the new methods
+const pool = require('../utilities/db'); // For direct DB access for credits
 const { sendNotificationToUser } = require('../controllers/notificationController');
 const SYSTEM_INSTRUCTION = require('../utilities/prompts/deepDivePrompt'); 
 require('dotenv').config();
@@ -12,8 +13,6 @@ const model = genAI.getGenerativeModel({
     model: "gemini-2.5-flash", // Using the latest stable Flash model.
     systemInstruction: SYSTEM_INSTRUCTION
 });
-
-const DEEP_DIVE_QUERY_LIMIT = 4;
 
 // --- 1. GET CHAT HISTORY ---
 const getChatHistory = async (req, res) => {
@@ -40,10 +39,22 @@ const askDeepDive = async (req, res) => {
             return res.status(400).json({ message: "Please provide a question." });
         }
 
-        // 2. Rate Limiting Check
-        const queryCount = await ChatHistoryModel.countUserQueries(id);
-        if (queryCount >= DEEP_DIVE_QUERY_LIMIT) {
-            return res.status(429).json({ message: "You have used all your initial Deep Dive queries. Thank you for exploring your purpose with us!" });
+        // 2. GET CURRENT CREDITS & CHECK BALANCE (The Gatekeeper) 🛑
+        const creditResult = await pool.query('SELECT credits FROM users WHERE userid = $1', [id]);
+
+        if (!creditResult.rows[0]) {
+            // This should not happen for a logged-in user, but as a safeguard.
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        const userCredits = creditResult.rows[0].credits;
+
+        if (userCredits <= 0) {
+            return res.status(403).json({ // 403 Forbidden is more appropriate for billing issues.
+                status: 'fail',
+                message: 'You have used all your Deep Dive queries! Please upgrade to continue.',
+                code: 'LIMIT_REACHED' // Frontend can use this to show a "Buy Now" modal
+            });
         }
 
         // 3. Fetch Previous Conversation History (Sliding Window)
@@ -98,6 +109,15 @@ const askDeepDive = async (req, res) => {
         const result = await model.generateContent(finalPrompt);
         const finalAnswerForUser = result.response.text();
 
+        // DEDUCT CREDIT (Only if AI succeeds) 📉
+        const newCredits = userCredits - 1;
+        try {
+            await pool.query('UPDATE users SET credits = $1 WHERE userid = $2', [newCredits, id]);
+        } catch (updateError) {
+            // If credit deduction fails, log it but don't fail the request for the user.
+            console.error("Failed to deduct credit for user:", id, updateError);
+        }
+
         // 7. The MEMORY_LOG split logic is no longer needed with a conversational approach.
 
 
@@ -121,7 +141,8 @@ const askDeepDive = async (req, res) => {
         // 11. Return the clean response to the Frontend
         res.status(200).json({ 
             answer: finalAnswerForUser,
-            status: "success"
+            status: "success",
+            remainingCredits: newCredits
         });
 
     } catch (err) {

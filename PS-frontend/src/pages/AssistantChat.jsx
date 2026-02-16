@@ -20,7 +20,6 @@ const SendIcon = () => (
   </svg>
 );
 
-
 const ChatComponent = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -29,17 +28,21 @@ const ChatComponent = () => {
   ]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [isLimitReached, setIsLimitReached] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [profileStatus, setProfileStatus] = useState(null); // New state for profile status
   const chatBodyRef = useRef(null);
   const textareaRef = useRef(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const { userId } = useAuth();
-  
-  const DEEP_DIVE_QUERY_LIMIT = 4;
-  
 
+  // --- Credit System State ---
+  const [remainingCredits, setRemainingCredits] = useState(null);
+  const [isLimitReached, setIsLimitReached] = useState(false);
+  const [showLimitModal, setShowLimitModal] = useState(false);
+  const [isBonusAvailable, setIsBonusAvailable] = useState(false);
+  const [isRequestingCredits, setIsRequestingCredits] = useState(false);
+  const [isRequestSent, setIsRequestSent] = useState(false);
+  const [creditRequestError, setCreditRequestError] = useState(null);
   
   useEffect(() => {
     const fetchHistory = async () => {
@@ -48,12 +51,9 @@ const ChatComponent = () => {
             if (res.data.messages && res.data.messages.length > 0) {
                 const historyMessages = res.data.messages;
                 setMessages(historyMessages);
+                // Note: Initial credit count is now unknown until the first query.
+                // The server is the single source of truth for limits.
 
-                // Check query count from history to set initial limit state
-                const userQueryCount = historyMessages.filter(m => m.sender === 'user').length;
-                if (userQueryCount >= DEEP_DIVE_QUERY_LIMIT) {
-                    setIsLimitReached(true);
-                }
             } else {
               if(profileStatus === 'Basic'){
                 setMessages([{ id: 1, sender: 'bot', text: 'Complete the profile to get started.' }]);
@@ -103,32 +103,48 @@ const ChatComponent = () => {
     }
   }, [inputValue]);
 
+  const handleRequestCredits = async () => {
+    setIsRequestingCredits(true);
+    try {
+      // The api instance automatically includes the auth token
+      const response = await api.post('/user/request-credits');
+      console.log("Credit request response:");
 
+      if (response.status === 201) { // Backend returns 201 on success
+        setIsRequestSent(true);
+      }
+    } catch (err) {
+      // The backend returns 400 for pending requests, 401 for not logged in, 500 for server error.
+      // The api instance should handle 401 by redirecting.
+      // We mainly need to show the user the message from the backend.
+      alert(err.response?.data?.message || "Could not process your request.");
+      console.error("Credit request error:", err);
+    } finally {
+      setIsRequestingCredits(false);
+    }
+  };
+
+  const handleCloseLimitModal = () => {
+    setShowLimitModal(false);
+    // Reset the 'sent' state so the modal shows the request form next time
+    setIsRequestSent(false);
+  };
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
     const userQuery = inputValue.trim();
     // Prevent sending if input is empty, AI is already typing, or user has limitations
     if (userQuery === '' || isTyping || profileStatus === 'Basic') return;
-
+    
+    // If limit is reached on client, show modal immediately without another API call.
+    if (isLimitReached) {
+        setShowLimitModal(true);
+        return;
+    }
     // Optimistic UI Update (Show user message immediately)
     const userMsg = { id: Date.now(), sender: 'user', text: userQuery };
     setMessages(prev => [...prev, userMsg]);
     setInputValue('');
-
-    // If the limit is already reached on the client, show a message and stop.
-    if (isLimitReached) {
-      const limitMsg = {
-        id: Date.now() + 1,
-        sender: 'bot',
-        text: "You have used all your initial Deep Dive queries. Thank you for exploring your purpose with us!"
-      };
-      // Add a small delay to simulate a response
-      setTimeout(() => {
-        setMessages(prev => [...prev, limitMsg]);
-      }, 300);
-      return; // Stop here, don't make an API call
-    }
 
     setIsTyping(true);
 
@@ -141,16 +157,33 @@ const ChatComponent = () => {
         text: response.data.answer,
       };
       setMessages(prev => [...prev, botMsg]);
+
+      // Update remaining credits from the successful response
+      if (response.data.remainingCredits !== undefined) {
+        setRemainingCredits(response.data.remainingCredits);
+      }
+
     } catch (error) {
       console.error("Error sending message:", error);
-      if (error.response && error.response.status === 429) {
+
+      // Handle the specific 403 LIMIT_REACHED error
+      if (error.response && error.response.status === 403 && error.response.data.code === 'LIMIT_REACHED') {
         const limitMsg = {
           id: Date.now() + 1,
           sender: 'bot',
-          text: error.response.data.message || "You have reached your query limit for Deep Dive."
+          text: error.response.data.message || "You have used all your free queries!"
         };
         setMessages(prev => [...prev, limitMsg]);
         setIsLimitReached(true);
+
+        // Check if bonus is available by fetching profile to see if they have an avatar
+        try {
+            const profileRes = await api.get('/user/getProfile');
+            if (!profileRes.data.avatar_url) {
+                setIsBonusAvailable(true);
+            }
+        } catch (profileError) { console.error("Could not fetch profile to check for bonus", profileError); }
+        setShowLimitModal(true); // Show the new modal
       } else {
         const messageText = error.response?.data?.message || 'Sorry, something went wrong. Please try again.';
         const errorMsg = { id: Date.now() + 1, sender: 'bot', text: messageText };
@@ -175,7 +208,7 @@ const ChatComponent = () => {
         {/* <Header /> */}
         <div className="chat-container d-flex flex-column py-2 " style={{ height: 'calc(100vh )' }}>
           <div 
-            className="d-flex align-items-center justify-content-between gap-2 pb-2 pe-2 " 
+            className="d-flex align-items-center justify-content-between gap-2 pb-1 pe-2 " 
           >
             <div className="d-flex align-items-center gap-2"
               onClick={() => navigate(-1)} 
@@ -187,7 +220,7 @@ const ChatComponent = () => {
               <h4 className='m-0 py-2'>Deep Dive</h4>
             </div>
           
-              <div className="d-flex justify-content-between align-items-center px-3 mt-3">
+              <div className="d-flex justify-content-between align-items-center px-3 mt-1">
                 <button 
                   className="btn btn-sm btn-outline-secondary rounded-pill px-3" 
                   style={{ fontSize: '0.75rem' }}
@@ -206,6 +239,13 @@ const ChatComponent = () => {
                 </div>
               )}
 
+          </div>
+          <div className='d-flex justify-content-end pb-1'>
+            {remainingCredits !== null  && (
+              <div className="text-white-50 small me-3">
+                remaining credits: {remainingCredits} 
+              </div>
+            )}
           </div>
             {/* Header */}
             
@@ -283,10 +323,10 @@ const ChatComponent = () => {
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     rows={1}
-                    style={{ resize: 'none', overflow: 'hidden', minHeight: '40px', maxHeight: '150px' }}
-                    disabled={isDeepDiveDisabled || isTyping} // Disable textarea if profile is Basic or AI is typing
+                    style={{ resize: 'none', overflow: 'hidden', minHeight: '40px', maxHeight: '150px' }} // Disable textarea if profile is Basic or AI is typing
+                    disabled={isDeepDiveDisabled || isTyping || isLimitReached}
                 />
-                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled}>
+                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled || isLimitReached}>
                     <SendIcon />
                 </button>
                 </form>
@@ -313,6 +353,91 @@ const ChatComponent = () => {
               <p>It analyzes your planetary positions, dasha cycles, and transits to offer guidance on your personality, career, strengths, and life path.</p>
               <p className="small text-white-50 mt-3">Please remember that while Purpose Ai strives for accuracy, its insights are generated by an AI and should be considered as guidance, not absolute predictions. Always use your own judgment.</p>
             </div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* --- NEW: Limit Reached Modal --- */}
+    {showLimitModal && (
+      <div className={`modal fade show d-block`} tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
+        <div className="modal-dialog modal-dialog-centered">
+          <div className="modal-content text-center" style={{ backgroundColor: '#1E1E2E', color: 'white', border: '1px solid #3a3a5a' }}>
+            
+            {!isRequestSent ? (
+              <>
+                <div className="modal-header border-bottom-0 justify-content-center">
+                  <h5 className="modal-title">Out of Credits?</h5>
+                </div>
+                <div className="modal-body">
+                  <div className="text-4xl mb-3" style={{fontSize: '2.5rem'}}>⏳</div>
+                  <p className="text-white-50 mb-4">
+                    You've used all your free Deep Dive questions. 
+                    Since we are in Beta, you can request a refill for free!
+                  </p>
+
+                  {creditRequestError && (
+                    <div className="alert alert-danger small p-2 mb-3">
+                      {creditRequestError}
+                    </div>
+                  )}
+                  
+                  {isBonusAvailable && (
+                    <div className="mb-4 p-3 rounded text-start" style={{backgroundColor: 'rgba(155, 140, 247, 0.1)'}}>
+                        <h6 className="fw-bold" style={{color: '#9b8cf7'}}>Pro-Tip!</h6>
+                        <p className="mb-2 small">
+                            Get 1 more free credit instantly by uploading a profile picture.
+                        </p>
+                        <button 
+                            className="btn btn-sm btn-primary" 
+                            style={{ backgroundColor: '#7f6edc', border: 'none' }}
+                            onClick={() => {
+                                handleCloseLimitModal();
+                                navigate('/user/profile');
+                            }}
+                        >
+                            Go to Profile
+                        </button>
+                    </div>
+                  )}
+                </div>
+                <div className="modal-footer border-top-0 justify-content-center gap-3">
+                  <button 
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={handleCloseLimitModal}
+                  >
+                    Close
+                  </button>
+                  <button 
+                    type="button"
+                    onClick={handleRequestCredits}
+                    disabled={isRequestingCredits}
+                    className="btn btn-primary"
+                    style={{ backgroundColor: '#7f6edc', border: 'none' }}
+                  >
+                    {isRequestingCredits ? 'Sending...' : 'Request Refill (+3)'}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="modal-body py-4">
+                  <div className="text-4xl mb-3" style={{fontSize: '2.5rem'}}>✅</div>
+                  <h5 className="modal-title mb-2">Request Sent!</h5>
+                  <p className="text-white-50 mb-4">
+                    The admin will review your request and add credits shortly. 
+                    Check back soon!
+                  </p>
+                  <button 
+                    onClick={handleCloseLimitModal}
+                    className="btn btn-secondary w-100"
+                  >
+                    Okay, got it
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>
