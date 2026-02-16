@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocation,  useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import '../styles/AssistantChat.css';
@@ -44,28 +44,42 @@ const ChatComponent = () => {
   const [isRequestSent, setIsRequestSent] = useState(false);
   const [creditRequestError, setCreditRequestError] = useState(null);
   
+  // New function to fetch credits from a dedicated endpoint
+  const fetchCredits = useCallback(async () => {
+    try {
+        const res = await api.get('/user/credits');
+        const credits = res.data.credits;
+        setRemainingCredits(credits);
+        if (credits <= 0) {
+            setIsLimitReached(true);
+        } else {
+            setIsLimitReached(false);
+        }
+    } catch (error) {
+        console.error("Error fetching credits:", error);
+        setRemainingCredits(0); // Default to 0 on error to be safe
+        setIsLimitReached(true);
+    }
+  }, []);
+
   useEffect(() => {
-    const fetchHistory = async () => {
+    const fetchHistoryAndInitialData = async () => {
         try {
             const res = await api.get('/user/DeepDive/history');
             if (res.data.messages && res.data.messages.length > 0) {
-                const historyMessages = res.data.messages;
-                setMessages(historyMessages);
-                // Note: Initial credit count is now unknown until the first query.
-                // The server is the single source of truth for limits.
-
+                setMessages(res.data.messages);
             } else {
               if(profileStatus === 'Basic'){
                 setMessages([{ id: 1, sender: 'bot', text: 'Complete the profile to get started.' }]);
               }
             }
+            await fetchCredits(); // Fetch initial credits
         } catch (error) {
             console.error("Error fetching history:", error);
         }
     };
-
-    fetchHistory();
-  }, [profileStatus]); // Rerun if profile status changes
+    fetchHistoryAndInitialData();
+  }, [profileStatus, fetchCredits]);
 
   // Effect to get profile status from token
   useEffect(() => {
@@ -132,13 +146,14 @@ const ChatComponent = () => {
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
-    const userQuery = inputValue.trim();
+    const userQuery = inputValue;
     // Prevent sending if input is empty, AI is already typing, or user has limitations
-    if (userQuery === '' || isTyping || profileStatus === 'Basic') return;
+    if (userQuery.trim() === '' || isTyping || profileStatus === 'Basic') return;
     
-    // If limit is reached on client, show modal immediately without another API call.
-    if (isLimitReached) {
+    // BEFORE: Proactive check based on fetched credits.
+    if (remainingCredits !== null && remainingCredits <= 0) {
         setShowLimitModal(true);
+        setIsLimitReached(true); // Ensure state is consistent
         return;
     }
     // Optimistic UI Update (Show user message immediately)
@@ -158,11 +173,6 @@ const ChatComponent = () => {
       };
       setMessages(prev => [...prev, botMsg]);
 
-      // Update remaining credits from the successful response
-      if (response.data.remainingCredits !== undefined) {
-        setRemainingCredits(response.data.remainingCredits);
-      }
-
     } catch (error) {
       console.error("Error sending message:", error);
 
@@ -174,7 +184,6 @@ const ChatComponent = () => {
           text: error.response.data.message || "You have used all your free queries!"
         };
         setMessages(prev => [...prev, limitMsg]);
-        setIsLimitReached(true);
 
         // Check if bonus is available by fetching profile to see if they have an avatar
         try {
@@ -190,6 +199,8 @@ const ChatComponent = () => {
         setMessages(prev => [...prev, errorMsg]);
       }
     } finally {
+      // AFTER: Always re-fetch credits to get the latest count from the server.
+      await fetchCredits();
       setIsTyping(false);
     }
   };
@@ -219,8 +230,16 @@ const ChatComponent = () => {
               </svg>
               <h4 className='m-0 py-2'>Deep Dive</h4>
             </div>
+
+            
           
               <div className="d-flex justify-content-between align-items-center px-3 mt-1">
+                {remainingCredits !== null  && (
+                  <div className="text-white-50 small me-3">
+                    credits: 💎{remainingCredits} 
+                  </div>
+                )}
+
                 <button 
                   className="btn btn-sm btn-outline-secondary rounded-pill px-3" 
                   style={{ fontSize: '0.75rem' }}
@@ -240,13 +259,7 @@ const ChatComponent = () => {
               )}
 
           </div>
-          <div className='d-flex justify-content-end pb-1'>
-            {remainingCredits !== null  && (
-              <div className="text-white-50 small me-3">
-                remaining credits: {remainingCredits} 
-              </div>
-            )}
-          </div>
+
             {/* Header */}
             
             {isDeepDiveDisabled ? (
@@ -265,14 +278,14 @@ const ChatComponent = () => {
             {/* Chat Body */}
               <div className="chat-body flex-grow-1 pt-3 px-3" ref={chatBodyRef} style={{ overflowY: 'auto' }}>
                   {messages.map((message) => (
-                  <div key={message.id} className={`d-flex my-3 ${message.sender === 'user' ? 'justify-content-end' : 'justify-content-start'}`}>
+                  <div key={message.id} className={`d-flex my-3  ${message.sender === 'user' ? 'justify-content-end' : 'justify-content-start'}`}>
                       <div className={`message-bubble d-flex align-items-start p-3 ${message.sender === 'user' ? 'user-message' : 'bot-message'}`}>
                       {/* {message.sender === 'bot' && (
                           <div className="avatar bot-avatar me-3 flex-shrink-0">
                           <BotIcon />
                           </div>
                       )} */}
-                      <div className="message-text" >
+                      <div className="message-text" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                         {message.sender === 'bot' ? (
                             <ReactMarkdown>{message.text}</ReactMarkdown> 
                         ) : (

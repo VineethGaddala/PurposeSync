@@ -28,6 +28,23 @@ const getChatHistory = async (req, res) => {
     }
 };
 
+// --- NEW: GET USER CREDITS ---
+const getUserCredits = async (req, res) => {
+    try {
+        const id = req.user.id;
+        const creditResult = await pool.query('SELECT credits FROM users WHERE userid = $1', [id]);
+
+        if (!creditResult.rows[0]) {
+            return res.status(404).json({ message: "User not found." });
+        }
+
+        res.status(200).json({ credits: creditResult.rows[0].credits });
+    } catch (err) {
+        console.error("Get User Credits Error:", err);
+        res.status(500).json({ message: "Failed to load user credits." });
+    }
+};
+
 // --- 2. ASK NEW QUESTION (AND SAVE) ---
 const askDeepDive = async (req, res) => {
     try {
@@ -161,4 +178,4 @@ const askDeepDive = async (req, res) => {
     }
 };
 
-module.exports = { askDeepDive, getChatHistory };
+module.exports = { askDeepDive, getChatHistory, getUserCredits };
