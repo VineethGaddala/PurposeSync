@@ -27,6 +27,7 @@ const getOrCalculateScores = async (currentUserId, currentUserProfile, candidate
 
 const getAllProfiles = async(req, res) => {
     try{
+
         const currentUserId = req.user.id;
 
         // 1. Get the current user's full profile, which is needed for score calculation.
@@ -37,14 +38,26 @@ const getAllProfiles = async(req, res) => {
         }
 
         // 2. Get all other user profiles.
-        const allProfiles = await ExploreModel.getAllProfiles(currentUserId);
+        let allProfiles = [];
+        try {
+            allProfiles = await ExploreModel.getAllProfiles(currentUserId);
+        } catch (dbErr) {
+            console.error("Error fetching all profiles from DB:", dbErr);
+            return res.status(500).json({ message: "Error retrieving profiles." });
+        }
+
 
         // 3. Map over each profile to calculate and integrate the SyncScore.
         // We use Promise.all to run these operations in parallel for better performance.
         const profilesWithScores = await Promise.all(allProfiles.map(async (candidate) => {
-            const scores = await getOrCalculateScores(currentUserId, me, candidate);
-            // Return a new object that merges the original profile data with its sync score.
-            return { ...candidate, scores };
+            try {
+                const scores = await getOrCalculateScores(currentUserId, me, candidate);
+                // Return a new object that merges the original profile data with its sync score.
+                return { ...candidate, scores };
+            } catch (scoreErr) {
+                console.error(`Error calculating score for user ${candidate.userid}:`, scoreErr);
+                return { ...candidate, scores: null };
+            }
         }));
 
         res.status(200).json(profilesWithScores);

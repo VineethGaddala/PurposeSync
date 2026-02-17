@@ -1,93 +1,153 @@
 const REMEDY_MAP = {
   // =================================================================
-  // PART 1: The Antidotes (Strength fixes Weakness)
-  // Logic: User A has Weakness X -> Needs User B with Strength Y
+  // PART 1: WEAKNESSES (The "Antidotes")
+  // Logic: User has Weakness X -> Needs Partner with Strength Y
   // =================================================================
+
+  // --- From 'finalWeaknesses' Logic ---
+  "Structure-Averse": ["System Architect", "Disciplined", "Methodical Planner", "Structured Step-by-Step"],
+  "Prone to Anxiety": ["Steady Anchor", "Resilient", "Stoic", "Grounded"],
+  "Inconsistent Focus": ["Goal-Oriented", "Disciplined", "Focus Master", "Deep Diver"],
+  "Skeptical of Optimism": ["Visionary Planner", "Optimistic", "Big Picture Thinker", "Inspiring"],
+  "Over-Extending": ["Steady Anchor", "Practical Applier", "Boundary Setter", "Realist"],
   
-  // --- Execution Weaknesses ---
-  "Procrastinator": ["Disciplined", "Action-Oriented", "Rapid Executor", "Goal-Oriented", "Decisive"],
-  "Perfectionist": ["Rapid Executor", "Decisive", "Flow State Worker", "Pragmatic", "Action-Oriented"],
-  "Disorganized": ["Methodical Planner", "Process-Driven", "Detail-Oriented", "Sequential Step-by-Step"],
-  "Micromanager": ["Autonomous Soloist", "Trusting", "Big Picture Thinker", "Empathetic"],
-  "Risk-Averse": ["Courageous", "Entrepreneurial", "Rebel Disruptor", "Crisis Manager", "Bold"],
-  "Impulsive": ["Methodical Planner", "Strategic", "Patient", "Deliberate", "Process-Driven"],
-  "Burnout Prone": ["Steady Marathoner", "Stability-Seeker", "Balanced", "Vital"],
-  "Scattered Focus": ["Goal-Oriented", "Disciplined", "Single-Minded", "Deep Diver Specialist"],
-  "Decision Hesitation": ["Commanding Leader", "Decisive", "Intuitive", "Bold", "Rapid Executor"],
+  "Ego Sensitive": ["Diplomatic", "Empathetic", "Collaborative Partner", "Humble"],
+  "Conflict-Avoidant": ["Assertive", "Commanding Leader", "Crisis Manager", "Decisive"],
+  "Over-Logical": ["Empathetic", "Intuitive Creator", "Emotional Intelligence", "Human-Centric"],
+  "Detail-Blind": ["Detail Architect", "Quality Controller", "System Architect", "Perfectionist"],
+  "Rough Edges": ["Creative Diplomat", "Polite", "Socially Skilled", "Smooth Operator"],
+  "Seeking Balance": ["Steady Anchor", "Consistent", "Reliable", "Grounded"],
 
-  // --- Emotional/Internal Weaknesses ---
-  "Overthinker": ["Intuitive Processing", "Decisive", "Action-Oriented", "Flow State Worker"],
-  "Self-Doubt": ["Confident", "Charismatic", "Self-Assured", "Commanding Leader"],
-  "Sensitive to Criticism": ["Resilient", "Thick-Skinned", "Confident", "Objective"],
-  "Mood Fluctuations": ["Steady Marathoner", "Stability-Seeker", "Reliable Anchor", "Grounded"],
-  "Stubborn": ["Adaptable", "Open-Minded", "Flexible", "Diplomatic", "Collaborative Team-Player"],
-  "Pessimistic": ["Optimistic", "Visionary Strategist", "Inspiring", "Hopeful", "Passion-Driven"],
-  "Optimism Fluctuations": ["Steady Marathoner", "Consistent", "Grounded", "Reliable"],
+  "Impatience": ["Patient", "Deliberate", "Steady Anchor", "Long-Term Strategist"],
+  "Overthinking": ["Action-Oriented", "Rapid Executor", "Decisive", "Intuitive"],
+  "Indulgence": ["Disciplined", "Goal-Oriented", "Ascetic", "Focus Master"],
+  "Rigidity": ["Adaptive Mover", "Flexible", "Creative Improviser", "Open-Minded"],
+  "Moodiness": ["Stoic", "Steady Anchor", "Consistent", "Emotional Rock"],
+  
+  // --- Blind Spots (Elemental Imbalances) ---
+  "Practicality Gap": ["Practical Applier", "Realist", "Execution Focused", "Grounded"],
+  "Emotional Detachment": ["Empathetic", "Nurturer", "People-Focused", "Intuitive"],
+  "Initiative Lag": ["High-Octane Doer", "Initiator", "Rapid Executor", "Self-Starter"],
+  "Adaptability Issue": ["Adaptive Mover", "Flexible", "Creative Improviser", "Versatile"],
+  "Burnout / Impatience": ["Steady Anchor", "Pace Setter", "Calm", "Stability-Seeker"],
+  "Analysis Paralysis": ["Decisive", "Action-Oriented", "High-Octane Doer", "Gut-Instinct"],
+  "Over-Sensitivity": ["Thick-Skinned", "Objective", "Rational", "Stoic"],
+  "Cynicism / Rigidity": ["Optimistic", "Visionary", "Playful", "Hopeful"],
 
-  // --- Social Weaknesses ---
-  "Conflict Avoidant": ["Diplomatic", "Courageous", "Assertive", "Direct", "Crisis Manager"],
-  "Blunt": ["Diplomatic", "Empathetic", "Polite", "Tactful", "People-Focused"],
-  "Introverted Recluse": ["Sociable", "Networker", "Communicative", "Social Learner", "Collaborative Team-Player"],
-  "Dominating": ["Collaborative Team-Player", "Empathetic", "Listener", "Service-Oriented"],
-  "People Pleaser": ["Independent Action", "Assertive", "Boundary Setter", "Autonomous Soloist"],
-  "Lack of Flexibility": ["Adaptable", "Versatile", "Creative Improviser", "Flow State Worker"],
-
-// =================================================================
-  // PART 2: The Yin-Yang Pairs (Work & Learning Style Balancing)
-  // Logic: User A is Type X -> Needs User B who is Type Y (Opposite but helpful)
+  // =================================================================
+  // PART 2: WORK STYLES (The "Yin-Yang" Pairs)
+  // Logic: User is Type X -> Needs Partner Type Y (Complementary)
   // =================================================================
 
-  // --- WORK SEGMENT 1: The Engine (Speed & Consistency) ---
-  "Rapid Executor": ["Detail Architect", "Process Master", "Steady Anchor", "Deep Specialist"],
-  "Steady Anchor": ["Rapid Executor", "Burst Sprinter", "Crisis Manager", "Innovative", "Creative Improviser"],
-  "Burst Sprinter": ["Steady Anchor", "Process Master", "Detail Architect", "Methodical"],
-  "Flow State Worker": ["Steady Anchor", "Process Master", "Detail Architect", "Step-by-Step"],
+  // --- From 'workTags' Logic ---
+  "Disciplined Strategist": ["Creative Improviser", "Visionary Planner", "People-Focused", "Innovator"],
+  "High-Octane Doer": ["Steady Anchor", "Detail Architect", "Quality Controller", "Planner"],
+  "System Architect": ["Creative Diplomat", "Big Picture Thinker", "User Experience", "Visionary"],
+  "Rapid Processor": ["Deep Diver", "Steady Anchor", "Thoughtful", "Deliberate"],
+  "Visionary Planner": ["Practical Applier", "Execution Focused", "Detail Architect", "Doer"],
+  "Natural Leader": ["Collaborative Partner", "Loyal Ally", "Supporter", "Detail Specialist"],
+  "Authority Challenger": ["Diplomatic", "Strategic", "Collaborative Partner", "Peacekeeper"],
+  "Creative Diplomat": ["Decisive", "System Architect", "Objective", "Direct"],
+  "Intuitive Creator": ["Structured Step-by-Step", "Analytical", "Logic-Driven", "Organizer"],
+  
+  "Steady Anchor": ["Rapid Executor", "Disruptive Innovator", "Change Maker", "Risk Taker"],
+  "Rapid Executor": ["Steady Anchor", "Quality Controller", "Planner", "Deep Diver"],
+  "Flow State Worker": ["Structured Step-by-Step", "Process Master", "Manager", "Timekeeper"],
+  "Adaptive Mover": ["System Architect", "Consistent", "Reliable", "Planner"],
+  
+  "Behind-the-Scenes Strategist": ["Charismatic", "Frontman", "Public Speaker", "Salesperson"],
+  "Disruptive Innovator": ["Steady Anchor", "Maintainer", "Operator", "Stabilizer"],
+  "Commanding Leader": ["Loyal Ally", "Executor", "Supporter", "Team Player"],
+  "Collaborative Partner": ["Independent Visionary", "Decisive", "Autonomous Soloist", "Leader"],
 
-  // --- WORK SEGMENT 2: The Role (Authority) ---
-  "Commanding Leader": ["Service-Oriented", "Collaborative Partner", "Detail Architect", "Steady Anchor"],
-  "Autonomous Soloist": ["Collaborative Partner", "Group Learner", "Networker", "Community & Connection"],
-  "Collaborative Partner": ["Autonomous Soloist", "Commanding Leader", "Decisive", "Independent Action"],
-  "Service-Oriented": ["Commanding Leader", "Big Picture Thinker", "Goal-Oriented", "Decisive"],
-  "Rebel Disruptor": ["Steady Anchor", "Process Master", "Diplomatic", "Stability-Seeker"],
+  // --- Nakshatra Archetypes (Work Tags) ---
+  "Initiator": ["Finisher", "Maintainer", "Steady Anchor"],
+  "Incubator": ["Rapid Executor", "Promoter", "Launcher"],
+  "Cutter": ["Healer", "Diplomat", "Softener"],
+  "Grower": ["Pruner", "Critic", "Editor"],
+  "Searcher": ["Finder", "Decider", "Settler"],
+  "Storm-Breaker": ["Peacemaker", "Calm Anchor", "Stabilizer"],
+  "Renewer": ["Preserver", "Traditionalist", "Historian"],
+  "Nurturer": ["Protector", "Warrior", "Challenger"],
+  "Entangler": ["Liberator", "Simplifier", "Clarifier"],
+  "Royal": ["Servant Leader", "Humble Worker", "Support"],
+  "Enjoyer": ["Worker", "Disciplined", "Ascetic"],
+  "Helper": ["Leader", "Visionary", "Director"],
+  "Craftsman": ["Designer", "Visionary", "Seller"],
+  "Architect": ["Builder", "Occupant", "User"],
+  "Independent": ["Collaborator", "Partner", "Joiner"],
+  "Goal-Fixer": ["Explorer", "Wanderer", "Experimenter"],
+  "Loyal Ally": ["Independent Visionary", "Leader", "Commander"],
+  "Elder": ["Youthful Energy", "Novice", "Student"],
+  "Root-Breaker": ["Planter", "Nurturer", "Builder"],
+  "Invincible": ["Humble", "Learner", "Listener"],
+  "Unstoppable": ["Pauser", "Reflector", "Evaluator"],
+  "Listener": ["Speaker", "Orator", "Teacher"],
+  "Rhythm-Keeper": ["Melody Maker", "Soloist", "Improviser"],
+  "Healer": ["Warrior", "Protector", "Defender"],
+  "Visionary": ["Executor", "Doer", "Implementer"],
+  "Deep Diver": ["Big Picture Thinker", "Scanner", "Generalist"],
+  "Shepard": ["Explorer", "Wolf", "Hunter"],
+  "Universal Adapter": ["Consistent Anchor", "Specialist", "Purist"],
 
-  // --- WORK SEGMENT 3: The Focus (Perspective) ---
-  "Big Picture Thinker": ["Detail Architect", "Process Master", "Step-by-Step", "Deep Specialist"],
-  "Detail Architect": ["Big Picture Thinker", "Visionary Strategist", "Creative Improviser", "Conceptual Abstract"],
-  "Process Master": ["Creative Improviser", "Rebel Disruptor", "Flow State Worker", "Big Picture Thinker"],
-  "Crisis Manager": ["Long-Term Strategist", "Steady Anchor", "Stability-Seeker", "Process Master"],
-  "Creative Improviser": ["Process Master", "Steady Anchor", "Detail Architect", "Step-by-Step"],
+  // =================================================================
+  // PART 3: LEARNING STYLES (Cognitive Synergy)
+  // Logic: Different inputs/processes create better team intelligence
+  // =================================================================
 
-  // --- WORK SEGMENT 4: The Drive (Motivation) ---
-  "Goal-Oriented": ["People-Focused", "Empathetic", "Flow State Worker", "Group Learner"],
-  "Passion-Driven": ["Process Master", "Steady Anchor", "Stability-Seeker", "Discipline"],
-  "People-Focused": ["Goal-Oriented", "Rapid Executor", "Decisive", "Task-Focused"],
-  "Stability-Seeker": ["Risk Taker", "Entrepreneurial", "Rebel Disruptor", "Change Maker"],
-  "Impact-Driven": ["Detail Architect", "Process Master", "Steady Anchor", "Execution Focused"],
+  // --- From 'learningTags' Logic ---
+  "Solitary Researcher": ["Group Learner", "Networked Connector", "Collaborator", "Presenter"],
+  "Group Learner": ["Solitary Researcher", "Independent Thinker", "Deep Diver", "Analyst"],
+  "Self-Taught": ["Formal Learner", "Mentorship Seeker", "Academic", "Expert"],
+  
+  "Auditory Learner": ["Visual Learner", "Text-Based Learner", "Reader", "Writer"],
+  "Visual Learner": ["Auditory Learner", "Text-Based Learner", "Listener", "Speaker"],
+  "Text-Based Learner": ["Kinesthetic Doer", "Visual Learner", "Experiential Learner", "Doer"],
+  "Kinesthetic Doer": ["Text-Based Learner", "Conceptual Abstract", "Theorist", "Planner"],
+  
+  "Structured Step-by-Step": ["Conceptual Abstract", "Big Picture Thinker", "Intuitive", "Random Access"],
+  "Conceptual Abstract": ["Structured Step-by-Step", "Practical Applier", "Detail Oriented", "Concrete"],
+  "Experimental": ["Proven Process", "Traditionalist", "Conservative", "Risk-Averse"],
+  
+  "Deep Diver": ["Fast Absorber", "Generalist", "Scanner", "Broadcaster"],
+  "Fast Absorber": ["Deep Diver", "Specialist", "Researcher", "Analyst"],
+  "Practical Applier": ["Visionary Planner", "Theorist", "Philosopher", "Academic"],
+  "Networked Connector": ["Solitary Researcher", "Independent Specialist", "Lone Wolf", "Expert"],
 
+  // =================================================================
+  // PART 4: STRENGTHS (The "Force Multipliers")
+  // Logic: Combining these creates a "Power Couple" dynamic
+  // =================================================================
 
-  // --- LEARNING SEGMENT 1: The Input (Senses) ---
-  "Visual Learner": ["Text-Based Learner", "Auditory Learner"], 
-  "Auditory Learner": ["Visual Learner", "Text-Based Learner"],
-  "Kinesthetic Doer": ["Conceptual Abstract", "Big Picture Thinker", "Text-Based Learner"],
-  "Text-Based Learner": ["Visual Learner", "Kinesthetic Doer", "Multi-Sensory"],
+  // --- From 'finalStrengths' Logic ---
+  "Charismatic": ["Grounded", "Behind-the-Scenes", "Strategic", "Operator"],
+  "Authoritative": ["Collaborative", "Empathetic", "Supportive", "Flexible"],
+  "Decisive": ["Analytical", "Risk-Aware", "Consultative", "Thoughtful"],
+  "Disciplined": ["Creative", "Innovative", "Flexible", "Spontaneous"],
+  "Analytical": ["Intuitive", "Decisive", "Action-Oriented", "Big Picture"],
+  "Intellectual": ["Practical", "Emotional", "Social", "Instinctive"],
+  "Wise": ["Inquisitive", "Energetic", "Youthful", "Action-Oriented"],
+  "Crusader": ["Peacemaker", "Diplomat", "Stabilizer", "Builder"],
+  "Creative": ["Structured", "Disciplined", "Organizer", "Finisher"],
+  "Artistic Structure": ["Wildly Creative", "Abstract", "Free Spirit", "Flow"],
+  "Resilient": ["Sensitive", "Expressive", "Passionate", "Urgent"],
+  "Tenacious": ["Adaptable", "Flexible", "Yielding", "Diplomatic"],
+  "Empathetic": ["Objective", "Rational", "Decisive", "Protective"],
+  "Stoic": ["Expressive", "Emotional", "Passionate", "Warm"],
 
-  // --- LEARNING SEGMENT 2: The Process (Digestion) ---
-  "Analytical Logic": ["Intuitive Absorption", "Creative Improviser", "Flow State Worker"],
-  "Intuitive Absorption": ["Analytical Logic", "Data Driven", "Steady Anchor"],
-  "Conceptual Abstract": ["Step-by-Step", "Detail Architect", "Practical Application"],
-  "Step-by-Step": ["Conceptual Abstract", "Big Picture Thinker", "Non-Linear/Associative"],
-
-  // --- LEARNING SEGMENT 3: The Scope (Breadth vs Depth) ---
-  "Deep Specialist": ["Variety Generalist", "Big Picture Thinker", "Multi-Tasker"],
-  "Variety Generalist": ["Deep Specialist", "Focus Master", "Detail Architect"],
-  "Systemic Connector": ["Detail Architect", "Action-Oriented", "Rapid Executor"],
-  "Skill Stacker": ["Deep Specialist", "Mastery Focused", "Single-Minded"],
-
-  // --- LEARNING SEGMENT 4: The Setting (Environment) ---
-  "Solitary Scholar": ["Group Learner", "Collaborative Partner", "Networker"],
-  "Group Learner": ["Solitary Scholar", "Independent Action", "Deep Specialist"],
-  "Mentorship Seeker": ["Commanding Leader", "Experienced Guide", "Teacher"],
-  "Self-Taught Experimenter": ["Steady Anchor", "Mentorship Seeker", "Formal Learner"]
+  // =================================================================
+  // PART 5: LIFE PHASE SYNERGY (Timing Support)
+  // Logic: Supporting the current mission
+  // =================================================================
+  "Building Foundations": ["Visionary", "Accelerator", "Risk Taker"],
+  "Rapid Growth": ["Steady Anchor", "Systems Builder", "Grounding Force"],
+  "Career Peak / Action": ["Supporter", "Nurturer", "Stabilizer"],
+  "Identity & Authority": ["Loyal Ally", "Advisor", "Critic"],
+  "Exploration & Learning": ["Mentor", "Guide", "Expert"],
+  "Creative Flow & Comfort": ["Financial Planner", "Manager", "Realist"],
+  "Deep Transformation": ["Steady Anchor", "Patient Friend", "Listener"],
+  "Seeking Clarity": ["Guide", "Mentor", "Directive Leader"],
+  "Introspection & Healing": ["Protector", "Provider", "Cheerleader"]
 };
 
 module.exports = REMEDY_MAP;

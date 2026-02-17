@@ -337,8 +337,8 @@ const calculateTags = (user) => {
     return {
         header_tags: {
             archetype: workTags[0],
-            power_planet: strongP1.name,
-            elemental_balance: `${ascElement} Dominant`,
+            // power_planet: strongP1.name, // need more accuracy before adding this
+            // elemental_balance: `${ascElement} Dominant`, // need more accuracy before adding this
             current_life_phase_tag: currentPhase
         },
         swot_analysis: {
