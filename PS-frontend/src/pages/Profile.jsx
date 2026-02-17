@@ -84,6 +84,7 @@ export default function App() {
   const [showNotificationHelp, setShowNotificationHelp] = useState(false);
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
+  const [isRegenerating, setIsRegenerating] = useState(false); // For tag regeneration
   const { userId: currentUserId, profileStatus } = useAuth();  
   const { pushPermissionStatus, subscribeToPush, unsubscribeFromPush, isPushSubscribed } = useNotifications();
 
@@ -180,6 +181,21 @@ export default function App() {
       console.error('Error fetching profile:', error);
     } finally {
       setIsLoading(false); // Set loading to false after fetch completes (success or error)
+    }
+  };
+
+  const handleRegenerateTags = async () => {
+    setIsRegenerating(true);
+    try {
+      await api.post('/user/regenerate-tags');
+      // After regenerating, we need to fetch the profile data again to show the new tags.
+      await fetchProfileData();
+      alert('Tags have been successfully updated!');
+    } catch (error) {
+      console.error('Error regenerating tags:', error);
+      alert(error.response?.data?.message || 'Failed to update tags. Please try again.');
+    } finally {
+      setIsRegenerating(false);
     }
   };
 
@@ -333,6 +349,14 @@ export default function App() {
     }] : []),
   ] : [];
 
+  const areTagsEmpty = tags &&
+    tags.strength_tags.length === 0 &&
+    tags.weakness_tags.length === 0 &&
+    tags.learning_tags.length === 0 &&
+    tags.work_tags.length === 0;
+
+  const isOwner = userProfile && String(currentUserId) === String(userProfile.id);
+
   // Character count for bio in edit modal
   const bioCharCount = editForm.bio.length;
   const isBioTooLong = bioCharCount > 200;
@@ -369,8 +393,8 @@ export default function App() {
               <main className="px-2 ">
                 {userProfile && (
                   <UserDetails 
-                    userProfile={userProfile} 
-                    isOwner={String(currentUserId) === String(userProfile?.id)} 
+                    userProfile={userProfile}
+                    isOwner={isOwner}
                     scores={scores}
                     onEdit={handleEditClick} 
                     onConnect={handleConnect}
@@ -397,13 +421,29 @@ export default function App() {
 
                 {activeTab === 'traits' ? (
                   <section>
-                    {personalityTraits.map((categoryData) => (
-                      <TraitCategory 
-                        key={categoryData.category}
-                        category={categoryData.category}
-                        traits={categoryData.traits}
-                      />
-                    ))}
+                    {areTagsEmpty && isOwner ? (
+                      <div className="text-center py-5">
+                        <p className="text-white-50">Your traits could not be loaded or are not generated yet.</p>
+                        <button 
+                          className="btn btn-primary" 
+                          onClick={handleRegenerateTags}
+                          disabled={isRegenerating}
+                          style={{ backgroundColor: '#7f6edc', border: 'none' }}
+                        >
+                          {isRegenerating ? 'Updating...' : 'Update Tags'}
+                        </button>
+                      </div>
+                    ) : (
+                      personalityTraits.map((categoryData) => (
+                        categoryData.traits.length > 0 && (
+                          <TraitCategory 
+                            key={categoryData.category}
+                            category={categoryData.category}
+                            traits={categoryData.traits}
+                          />
+                        )
+                      ))
+                    )}
                   </section>
                 ) : (
                   <section className="text-center py-5">

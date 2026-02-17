@@ -52,7 +52,7 @@ function ConfirmationModal({ show, onClose, onConfirm }) {
             className="btn btn-secondary" 
             onClick={onClose}
           >
-            Cancel
+            Check TOB
           </button>
           
           <button 
