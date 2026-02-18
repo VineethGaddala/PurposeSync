@@ -57,7 +57,7 @@ const ChatComponent = () => {
         }
     } catch (error) {
         console.error("Error fetching credits:", error);
-        setRemainingCredits(0); // Default to 0 on error to be safe
+        setRemainingCredits(0); // Default to 0 on error to be safe credits
         setIsLimitReached(true);
     }
   }, []);
@@ -138,10 +138,26 @@ const ChatComponent = () => {
     }
   };
 
+  const handleOutOfCredits = async () => {
+    setIsLimitReached(true); // Ensure state is consistent
+    // Check if bonus is available by fetching profile to see if they have an avatar
+    try {
+        const profileRes = await api.get('/user/getProfile');
+        if (!profileRes.data.avatar_url) {
+            setIsBonusAvailable(true);
+        }
+    } catch (profileError) { 
+        console.error("Could not fetch profile to check for bonus", profileError); 
+    }
+    setShowLimitModal(true); // Show the new modal
+  };
+
   const handleCloseLimitModal = () => {
     setShowLimitModal(false);
     // Reset the 'sent' state so the modal shows the request form next time
     setIsRequestSent(false);
+    // Also reset the bonus availability check to ensure it's re-evaluated next time
+    setIsBonusAvailable(false);
   };
 
   const handleSendMessage = async (e) => {
@@ -152,9 +168,8 @@ const ChatComponent = () => {
     
     // BEFORE: Proactive check based on fetched credits.
     if (remainingCredits !== null && remainingCredits <= 0) {
-        setShowLimitModal(true);
-        setIsLimitReached(true); // Ensure state is consistent
-        return;
+      await handleOutOfCredits();
+      return;
     }
     // Optimistic UI Update (Show user message immediately)
     const userMsg = { id: Date.now(), sender: 'user', text: userQuery };
@@ -184,15 +199,7 @@ const ChatComponent = () => {
           text: error.response.data.message || "You have used all your free queries!"
         };
         setMessages(prev => [...prev, limitMsg]);
-
-        // Check if bonus is available by fetching profile to see if they have an avatar
-        try {
-            const profileRes = await api.get('/user/getProfile');
-            if (!profileRes.data.avatar_url) {
-                setIsBonusAvailable(true);
-            }
-        } catch (profileError) { console.error("Could not fetch profile to check for bonus", profileError); }
-        setShowLimitModal(true); // Show the new modal
+        await handleOutOfCredits(); // Show the modal with the bonus check
       } else {
         const messageText = error.response?.data?.message || 'Sorry, something went wrong. Please try again.';
         const errorMsg = { id: Date.now() + 1, sender: 'bot', text: messageText };
@@ -236,7 +243,7 @@ const ChatComponent = () => {
               <div className="d-flex justify-content-between align-items-center px-3 mt-1">
                 {remainingCredits !== null  && (
                   <div className="text-white-50 small me-3">
-                    credits: 💎{remainingCredits} 
+                    credits: <span className="text-white"> 💎{remainingCredits} </span>
                   </div>
                 )}
 
@@ -339,7 +346,7 @@ const ChatComponent = () => {
                     style={{ resize: 'none', overflow: 'hidden', minHeight: '40px', maxHeight: '150px' }} // Disable textarea if profile is Basic or AI is typing
                     disabled={isDeepDiveDisabled || isTyping || isLimitReached}
                 />
-                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled || isLimitReached}>
+                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled }>
                     <SendIcon />
                 </button>
                 </form>
@@ -371,7 +378,7 @@ const ChatComponent = () => {
       </div>
     )}
 
-    {/* --- NEW: Limit Reached Modal --- */}
+    {/* --- NEW: Limit Reached Modal --- Pro-Tip! */}
     {showLimitModal && (
       <div className={`modal fade show d-block`} tabIndex="-1" style={{ backgroundColor: 'rgba(0,0,0,0.7)' }}>
         <div className="modal-dialog modal-dialog-centered">
@@ -396,7 +403,7 @@ const ChatComponent = () => {
                   )}
                   
                   {isBonusAvailable && (
-                    <div className="mb-4 p-3 rounded text-start" style={{backgroundColor: 'rgba(155, 140, 247, 0.1)'}}>
+                    <div className="mb-4 p-3 rounded text-center" style={{backgroundColor: 'rgba(155, 140, 247, 0.1)'}}>
                         <h6 className="fw-bold" style={{color: '#9b8cf7'}}>Pro-Tip!</h6>
                         <p className="mb-2 small">
                             Get 1 more free credit instantly by uploading a profile picture.
