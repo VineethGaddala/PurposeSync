@@ -1,5 +1,8 @@
 const express = require("express");
 const cors = require("cors");
+
+console.log(process.env.PORT) //debugging line
+
 // Load environment variables from .env file only in development
 if (process.env.NODE_ENV !== 'production') {
   require("dotenv").config();
