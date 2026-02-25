@@ -1,32 +1,21 @@
 const { Pool } = require('pg');
 
-let poolConfig;
+const poolConfig = {
+  user: process.env.DB_USER,
+  host: process.env.DB_HOST,
+  database: process.env.DB_NAME,
+  password: process.env.DB_PASSWORD,
+  port: process.env.DB_PORT,
+  family: 4, // IPv4
+};
 
-// Prioritize using a connection string from an environment variable (e.g., DATABASE_URL).
-// This is the recommended method for services like Supabase, Render, Heroku, etc.,
-// as it correctly configures the connection, especially when using a connection pooler.
-if (process.env.DATABASE_URL) {
-  poolConfig = {
-    connectionString: process.env.DATABASE_URL,
-    ssl : {
+// For production environments like Supabase, Render, etc., SSL is required.
+// For local development, it's usually disabled.
+if (process.env.NODE_ENV === 'production') {
+  poolConfig.ssl = {
     rejectUnauthorized: false
-  }
-  };
-} else {
-  // Fallback to individual environment variables for local development or other setups.
-  poolConfig = {
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT,
-    family: 4, // IPv4
   };
 }
-
-// For production environments, SSL is almost always required.
-// This will be added to the config whether it's from a connection string or individual parts.
-
 
 const pool = new Pool(poolConfig);
 

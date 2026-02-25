@@ -1,13 +1,8 @@
 const express = require("express");
 const cors = require("cors");
-require('dotenv').config();
+require("dotenv").config();
 
-console.log(process.env.PORT) //debugging line
-
-// Load environment variables from .env file only in development
-if (process.env.NODE_ENV !== 'production') {
-  require("dotenv").config();
-}
+console.log(process.env);
 
 const db = require("./utilities/db");
 const authRoutes = require("./routes/authRoute");
@@ -125,7 +120,7 @@ const startServer = async () => {
 
     // --- [NEW] 6. Start the SERVER (not just app) ---
     // We change 'app.listen' to 'server.listen'
-    server.listen(port,'0.0.0.0', () => {
+    server.listen(port, () => {
       console.log(`Server listening at http://localhost:${port}`);
     });
 
