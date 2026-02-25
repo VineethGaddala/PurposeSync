@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+require('dotenv').config();
 
 console.log(process.env.PORT) //debugging line
 
@@ -124,7 +125,7 @@ const startServer = async () => {
 
     // --- [NEW] 6. Start the SERVER (not just app) ---
     // We change 'app.listen' to 'server.listen'
-    server.listen(port, () => {
+    server.listen(port,'0.0.0.0', () => {
       console.log(`Server listening at http://localhost:${port}`);
     });
 
