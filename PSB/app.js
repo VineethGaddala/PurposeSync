@@ -2,7 +2,7 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
-console.log(process.env);
+// console.log(process.env);
 
 const db = require("./utilities/db");
 const authRoutes = require("./routes/authRoute");
@@ -44,7 +44,7 @@ for (const env of requiredEnv) {
 }
 
 const app = express();
-const port = process.env.PORT;
+const port = process.env.PORT || 10000;
 
 // --- [NEW] 2. Create HTTP Server explicitly ---
 // (Express usually does this hidden inside app.listen, but we need access to it for Socket.io)
@@ -120,7 +120,7 @@ const startServer = async () => {
 
     // --- [NEW] 6. Start the SERVER (not just app) ---
     // We change 'app.listen' to 'server.listen'
-    server.listen(port, () => {
+    server.listen(port, '0.0.0.0', () => {
       console.log(`Server listening at http://localhost:${port}`);
     });
 
