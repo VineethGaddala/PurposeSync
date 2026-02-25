@@ -85,55 +85,70 @@ global.io = io;
 // --- [NEW] 5. Initialize Socket Logic from external file ---
 initializeSocket(io);
 
+// --- Helper: retry DB connection ---
+const connectWithRetry = async (retries = 3, delay = 5000) => {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      console.log(`DB connection attempt ${attempt}/${retries}...`);
+      const client = await db.getClient();
+      client.release();
+      console.log("DB connected successfully.");
+      return;
+    } catch (err) {
+      console.error(`DB connection attempt ${attempt} failed:`, err.message);
+      if (attempt === retries) {
+        throw err; // All retries exhausted
+      }
+      console.log(`Retrying in ${delay / 1000}s...`);
+      await new Promise((res) => setTimeout(res, delay));
+    }
+  }
+};
+
 const startServer = async () => {
+  // Middleware (register BEFORE listening so the port opens fast)
+  app.use(cors());
+  app.use(express.json({ extended: false }));
+
+  app.get("/", (req, res, next) => {
+    res.status(200).json({
+      status: "success",
+      message: `server connected succesfully`,
+    });
+  });
+
+  // Routes
+  app.get('/ping', (req, res) => {
+    res.status(200).send('Pong! 🏓');
+  });
+  app.use("/auth", authRoutes);
+  app.use("/user", astr_inputRoutes);
+  app.use("/user", astroAPI_Routes);
+  app.use("/user", storyModeRoute);
+  app.use("/user", tagsRoute); // Add the new tags route
+  app.use("/user", storyModeRoute);
+  app.use("/user", profilesRoute);
+  app.use("/user", deepDiveRoute);
+  app.use("/user", exploreProfiles);
+  app.use("/user", connectionsRoute);
+  app.use("/chat", chatRoutes);
+  app.use("/notifications", notificationRoutes);
+  app.use("/feedback", feedbackRoutes);
+
+  // --- Start the SERVER first so Render sees the open port ---
+  server.listen(port, '0.0.0.0', () => {
+    console.log(`Server listening at http://localhost:${port}`);
+  });
+
+  // --- FIX 502 ERRORS ---
+  server.keepAliveTimeout = 120 * 1000;
+  server.headersTimeout = 120 * 1000;
+
+  // --- THEN test DB connection with retries ---
   try {
-    // --- 2. Test DB connection ---
-    const client = await db.getClient();
-    client.release();
-
-    // Middleware
-    app.use(cors());
-    app.use(express.json({ extended: false }));
-
-    app.get("/", (req, res, next) => {
-      res.status(200).json({
-        status: "success",
-        message: `server connected succesfully`,
-      });
-    });
-
-    // Routes
-    app.get('/ping', (req, res) => {
-      res.status(200).send('Pong! 🏓');
-    });
-    app.use("/auth", authRoutes);
-    app.use("/user", astr_inputRoutes);
-    app.use("/user", astroAPI_Routes);
-    app.use("/user", storyModeRoute);
-    app.use("/user", tagsRoute); // Add the new tags route
-    app.use("/user", storyModeRoute);
-    app.use("/user", profilesRoute);
-    app.use("/user", deepDiveRoute);
-    app.use("/user", exploreProfiles);
-    app.use("/user", connectionsRoute);
-    app.use("/chat", chatRoutes);
-    app.use("/notifications", notificationRoutes);
-    app.use("/feedback", feedbackRoutes);
-
-    // --- [NEW] 6. Start the SERVER (not just app) ---
-    // We change 'app.listen' to 'server.listen'
-    server.listen(port, '0.0.0.0', () => {
-      console.log(`Server listening at http://localhost:${port}`);
-    });
-
-    // --- ADD THIS TO FIX 502 ERRORS ---
-    // Render's load balancer needs connections to stay open for at least 60s.
-    // We set it to 120s to be safe. 
-    //remove it when cron-job is not required.
-    server.keepAliveTimeout = 120 * 1000;
-    server.headersTimeout = 120 * 1000;
+    await connectWithRetry(3, 5000);
   } catch (err) {
-    console.error("Failed to start server:", err);
+    console.error("Failed to connect to DB after retries:", err);
     process.exit(1);
   }
 };

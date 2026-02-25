@@ -7,6 +7,8 @@ const poolConfig = {
   password: process.env.DB_PASSWORD,
   port: process.env.DB_PORT,
   family: 4, // IPv4
+  connectionTimeoutMillis: 30000, // 30s timeout for initial connection
+  idleTimeoutMillis: 30000, // 30s before idle clients are closed
 };
 
 // For production environments like Supabase, Render, etc., SSL is required.
