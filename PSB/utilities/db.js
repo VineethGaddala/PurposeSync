@@ -8,12 +8,9 @@ let poolConfig;
 if (process.env.DATABASE_URL) {
   poolConfig = {
     connectionString: process.env.DATABASE_URL,
-    user: process.env.DB_USER,
-    host: process.env.DB_HOST,
-    database: process.env.DB_NAME,
-    password: process.env.DB_PASSWORD,
-    port: process.env.DB_PORT,
-    family: 4, // IPv4
+    ssl : {
+    rejectUnauthorized: false
+  }
   };
 } else {
   // Fallback to individual environment variables for local development or other setups.
@@ -29,11 +26,7 @@ if (process.env.DATABASE_URL) {
 
 // For production environments, SSL is almost always required.
 // This will be added to the config whether it's from a connection string or individual parts.
-if (process.env.NODE_ENV === 'production') {
-  poolConfig.ssl = {
-    rejectUnauthorized: false
-  };
-}
+
 
 const pool = new Pool(poolConfig);
 
