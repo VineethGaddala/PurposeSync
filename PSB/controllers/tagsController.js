@@ -15,6 +15,7 @@ const generateTags = async (req, res) => {
 
         // 2. Calculate Tags using the deterministic algorithm
         const calculatedTags = calculateTags({
+            bhavaChalit: user.bhavaChalit,
             d1: user.d1,
             shadbala: user.shadbala,
             vimsottari: user.vimsottari
@@ -44,6 +45,7 @@ const regenerateTagsAndUpdateProfile = async (req, res) => {
         }
 
         const calculatedTags = calculateTags({
+            bhavaChalit: userAstroData.bhavaChalit,
             d1: userAstroData.d1,
             shadbala: userAstroData.shadbala,
             vimsottari: userAstroData.vimsottari

@@ -1,353 +1,220 @@
-const calculateTags = (user) => {
-    // 1. SAFE DATA EXTRACTION
-    const d = user.d1 || {}; 
+const calculateTags = (user) => { //remove comment in production.
+    
+// const calculateTags = () => { //remove comment in testing
+    // const user = require('./testUser.json'); //remove comment in testing
+
+    // 1. DATA EXTRACTION (3-Chart Architecture)
+    const bc = user.bhava_chalit || {}; 
+    const d1 = user.d1 || {};          
+    const d9 = user.d9 || {};          
     const shadbala = user.shadbala || {}; 
-    const vimsottari = user.vimsottari || {}; 
-    
-    const keyMap = {
-        'Sun': 'Su', 'Moon': 'Mo', 'Mars': 'Ma', 'Mercury': 'Me', 
-        'Jupiter': 'Ju', 'Venus': 'Ve', 'Saturn': 'Sa', 
-        'Rahu': 'Ra', 'Ketu': 'Ke', 'Ascendant': 'La', 'Lagna': 'La'
-    };
+    const vimsottari = user.vimsottari || {};
+    const lagna = parseInt(d1.La?.sign || null);
+    console.log(lagna);
 
-    const REQUIRED_STRENGTH = {
-        Sun: 6.5, Moon: 6.0, Mars: 5.0, Mercury: 7.0, Jupiter: 6.5, Venus: 5.5, Saturn: 5.0
-    };
 
-    // --- HELPER FUNCTIONS ---
-    const getElement = (signNum) => {
-        const s = parseInt(signNum || 1);
-        if ([1, 5, 9].includes(s)) return 'Fire';
-        if ([2, 6, 10].includes(s)) return 'Earth';
-        if ([3, 7, 11].includes(s)) return 'Air';
-        if ([4, 8, 12].includes(s)) return 'Water';
-        return 'Water';
-    };
+    const keyMap = { 'Sun': 'Su', 'Moon': 'Mo', 'Mars': 'Ma', 'Mercury': 'Me', 'Jupiter': 'Ju', 'Venus': 'Ve', 'Saturn': 'Sa' };
+    const reverseMap = { 'Su':'Sun', 'Mo':'Moon', 'Ma':'Mars', 'Me':'Mercury', 'Ju':'Jupiter', 'Ve':'Venus', 'Sa':'Saturn' };
 
-    const getConjunction = (planetName) => {
-        const pKey = keyMap[planetName];
-        const pSign = d[pKey]?.sign;
-        if (!pSign) return [];
-        let conj = [];
-        for (let pName in keyMap) {
-            const otherKey = keyMap[pName];
-            if (pName !== planetName && ['Ascendant', 'Rahu', 'Ketu'].indexOf(pName) === -1) {
-                if (d[otherKey]?.sign === pSign) conj.push(pName);
-            }
-        }
-        return conj;
-    };
+    // Identify Lagna Lord for strict Strength filtering
+    const lagnaRulers = { 1: 'Mars', 2: 'Venus', 3: 'Mercury', 4: 'Moon', 5: 'Sun', 6: 'Mercury', 7: 'Venus', 8: 'Mars', 9: 'Jupiter', 10: 'Saturn', 11: 'Saturn', 12: 'Jupiter' };
+    const myLagnaLord = lagnaRulers[lagna];
 
-    // --- NEW LOGIC: FUNCTIONAL NATURE (The "Lagna Correction") ---
-    const ascSign = parseInt(d.La?.sign || 1);
-    
-    // Multipliers based on Ascendant (Good planets get boosted, Bad ones get dampened)
-    // 1=Aries, 10=Capricorn, etc.
-    const getFunctionalModifier = (planet, asc) => {
-        const map = {
-            // Aries
-            1: { Sun: 1.2, Mars: 1.2, Jup: 1.2, Sat: 0.8, Mer: 0.8, Ven: 0.9, Moon: 1.0 },
-            // Taurus
-            2: { Sat: 1.3, Ven: 1.2, Mer: 1.1, Jup: 0.7, Mars: 0.7, Sun: 0.9, Moon: 1.0 },
-            // Gemini
-            3: { Mer: 1.2, Ven: 1.2, Sat: 1.1, Mars: 0.7, Jup: 0.8, Sun: 0.9, Moon: 1.0 },
-            // Cancer
-            4: { Moon: 1.2, Mars: 1.2, Jup: 1.2, Sat: 0.7, Mer: 0.8, Ven: 0.8, Sun: 1.1 },
-            // Leo
-            5: { Sun: 1.3, Mars: 1.2, Jup: 1.2, Sat: 0.7, Ven: 0.8, Mer: 0.9, Moon: 1.0 },
-            // Virgo
-            6: { Mer: 1.3, Ven: 1.2, Sat: 1.1, Mars: 0.7, Jup: 0.8, Moon: 0.9, Sun: 0.9 },
-            // Libra
-            7: { Ven: 1.2, Sat: 1.3, Mer: 1.1, Sun: 0.7, Mars: 0.7, Jup: 0.8, Moon: 0.9 },
-            // Scorpio
-            8: { Mars: 1.2, Jup: 1.2, Moon: 1.2, Mer: 0.7, Ven: 0.8, Sat: 0.8, Sun: 1.2 },
-            // Sagittarius
-            9: { Jup: 1.3, Mars: 1.2, Sun: 1.2, Ven: 0.7, Mer: 0.7, Sat: 0.9, Moon: 1.0 },
-            // Capricorn (YOU)
-            10: { Ven: 1.3, Sat: 1.2, Mer: 1.1, Mars: 0.7, Jup: 0.7, Sun: 0.8, Moon: 0.9 },
-            // Aquarius
-            11: { Ven: 1.3, Sat: 1.2, Mer: 1.0, Jup: 0.8, Mars: 0.7, Sun: 0.7, Moon: 0.9 },
-            // Pisces
-            12: { Jup: 1.2, Mars: 1.2, Moon: 1.2, Mer: 0.6, Ven: 0.8, Sat: 0.9, Sun: 1.0 }
+    // --- LAYER 1: FUNCTIONAL FILTER (BPHS Ch. 34) ---
+    const getFunctionalNature = (planet, asc) => {
+        /**
+         * Functional Nature Codes:
+         * B = Benefic (Positive influence for this specific Ascendant)
+         * M = Malefic (Challenging influence for this specific Ascendant)
+         * Y = Yoga Karaka (Most powerful beneficial planet, combining power of Angle and Trine)
+         * N = Neutral
+         */
+        const functionalMap = {
+            1: { Su: 'B', Mo: 'B', Ma: 'Y', Me: 'M', Ju: 'B', Ve: 'M', Sa: 'M' },
+            2: { Su: 'N', Mo: 'M', Ma: 'M', Me: 'B', Ju: 'M', Ve: 'B', Sa: 'Y' },
+            3: { Su: 'M', Mo: 'M', Ma: 'M', Me: 'B', Ju: 'M', Ve: 'B', Sa: 'B' },
+            4: { Su: 'B', Mo: 'B', Ma: 'Y', Me: 'M', Ju: 'B', Ve: 'M', Sa: 'M' },
+            5: { Su: 'B', Mo: 'M', Ma: 'Y', Me: 'N', Ju: 'B', Ve: 'M', Sa: 'M' },
+            6: { Su: 'M', Mo: 'M', Ma: 'M', Me: 'B', Ju: 'M', Ve: 'B', Sa: 'B' },
+            7: { Su: 'M', Mo: 'M', Ma: 'M', Me: 'B', Ju: 'M', Ve: 'B', Sa: 'Y' },
+            8: { Su: 'B', Mo: 'B', Ma: 'B', Me: 'M', Ju: 'B', Ve: 'M', Sa: 'M' },
+            9: { Su: 'B', Mo: 'M', Ma: 'B', Me: 'M', Ju: 'B', Ve: 'M', Sa: 'N' },
+            10:{ Su: 'M', Mo: 'M', Ma: 'M', Me: 'B', Ju: 'M', Ve: 'Y', Sa: 'B' },
+            11:{ Su: 'M', Mo: 'M', Ma: 'B', Me: 'B', Ju: 'M', Ve: 'Y', Sa: 'B' },
+            12:{ Su: 'N', Mo: 'B', Ma: 'B', Me: 'M', Ju: 'B', Ve: 'M', Sa: 'M' }
         };
-        return map[asc]?.[planet] || 1.0;
+        const type = functionalMap[asc]?.[keyMap[planet]] || 'N';
+        return type === 'Y' || type === 'B' ? 'Benefic' : 'Malefic';
     };
 
-    // --- SECTION A: RANKING (Using Functional Modifiers) ---
-    const planetsList = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
-    
-    const weightedPlanets = planetsList.map(p => {
-        const pData = shadbala[p] || shadbala[keyMap[p]];
-        const rawScore = pData?.score || pData?.total || 0; 
-        const functionalMod = getFunctionalModifier(p, ascSign);
+    // --- LAYER 2: STRENGTH SCORING (BPHS Ch. 27 & 28) ---
+    const calculateStrength = (planet) => {
+        const pKey = keyMap[planet]; // 'Su', 'Mo', etc.
+        const pData = shadbala[planet]; // Accesses 'Sun', 'Moon', etc.
         
-        // The Formula: (Raw / Required) * FunctionalModifier
-        // Example: Your Sun (High Raw) * 0.8 (Bad for Cap) = Lower Rank
-        const ratio = (rawScore / REQUIRED_STRENGTH[p]) * functionalMod;    
+        // 1. RAW STRENGTH: Use 'percentage' as the base score
+        // If percentage is 122.9, it means the planet is 22.9% above its required minimum.
+        const rawShad = pData?.percentage || 0; 
         
-        return { name: p, ratio: ratio, raw: rawScore };
-    }).sort((a, b) => b.ratio - a.ratio); 
+        // 2. FRUITFULNESS (Ishta/Kashta)
+        // Even a strong planet can be 'stressful' if 'bad' > 'good'.
+        const fruitfulness = (pData?.good > pData?.bad) ? 1.1 : 0.9;
 
-    const strongP1 = weightedPlanets[0]; 
-    const strongP2 = weightedPlanets[1];
-    const strongP3 = weightedPlanets[2];
-    const strongP4 = weightedPlanets[3];
-
-    // Weakest
-    const weakP1 = weightedPlanets[weightedPlanets.length - 1];
-    const weakP2 = weightedPlanets[weightedPlanets.length - 2];
-    const weakP3 = weightedPlanets[weightedPlanets.length - 3];
-    const weakP4 = weightedPlanets[weightedPlanets.length - 4];
-
-
-    // --- SECTION B: WORK TAGS (Lagna & House Aware) ---
-    let workTags = [];
-    
-    const ascElement = getElement(ascSign);
-    const marsSign = d.Ma?.sign;
-    const satSign = d.Sa?.sign;
-
-    // 1. Archetype (Correction for "Leader")
-    // If Sun is strong but functionally bad (multiplier < 1), we don't call them "Natural Leader"
-    const sunMod = getFunctionalModifier('Sun', ascSign);
-
-    if (marsSign === satSign) workTags.push("Disciplined Strategist");
-    else if (strongP1.name === 'Mars') workTags.push("High-Octane Doer");
-    else if (strongP1.name === 'Saturn') workTags.push("System Architect"); // Better for Cap
-    else if (strongP1.name === 'Mercury') workTags.push("Rapid Processor");
-    else if (strongP1.name === 'Jupiter') workTags.push("Visionary Planner");
-    else if (strongP1.name === 'Sun' && sunMod >= 1.0) workTags.push("Natural Leader");
-    else if (strongP1.name === 'Sun' && sunMod < 1.0) workTags.push("Authority Challenger"); // Corrected
-    else if (strongP1.name === 'Venus') workTags.push("Creative Diplomat");
-    else workTags.push("Intuitive Creator"); 
-
-    // 2. Pace (Lagna Correction)
-    if (ascElement === 'Earth') workTags.push("Steady Anchor"); // For Capricorn
-    else if (ascElement === 'Fire') workTags.push("Rapid Executor");
-    else if (ascElement === 'Air') workTags.push("Flow State Worker");
-    else workTags.push("Adaptive Mover");
-
-    // 3. Role (House Correction)
-    // Check if key planets are in "Hidden Houses" (6, 8, 12)
-    const strongHouse = d[keyMap[strongP1.name]]?.house;
-    
-    if ([6, 8, 12].includes(strongHouse)) workTags.push("Behind-the-Scenes Strategist");
-    else if (d.Ra?.house === 10) workTags.push("Disruptive Innovator");
-    else if (d.Su?.house === 10 || d.Ma?.house === 10) workTags.push("Commanding Leader");
-    else workTags.push("Collaborative Partner");
-
-    // 4. Nakshatra (Unchanged)
-    const nakshatraMap = {
-        'Ashwini': 'Initiator', 'Bharani': 'Incubator', 'Krittika': 'Cutter',
-        'Rohini': 'Grower', 'Mrigashira': 'Searcher', 'Ardra': 'Storm-Breaker',
-        'Punarvasu': 'Renewer', 'Pushya': 'Nurturer', 'Ashlesha': 'Entangler',
-        'Magha': 'Royal', 'Purva Phalguni': 'Enjoyer', 'Uttara Phalguni': 'Helper',
-        'Hasta': 'Craftsman', 'Chitra': 'Architect', 'Swati': 'Independent',
-        'Vishakha': 'Goal-Fixer', 'Anuradha': 'Loyal Ally', 'Jyeshtha': 'Elder',
-        'Mula': 'Root-Breaker', 'Purva Ashadha': 'Invincible', 'Uttara Ashadha': 'Unstoppable',
-        'Shravana': 'Listener', 'Dhanishta': 'Rhythm-Keeper', 'Shatabhisha': 'Healer',
-        'Purva Bhadrapada': 'Visionary', 'Uttara Bhadrapada': 'Deep Diver', 'Revati': 'Shepard'
-    };
-    const moonNak = d.Mo?.nakshatra;
-    workTags.push(nakshatraMap[moonNak] || "Universal Adapter");
-
-
-    // --- SECTION C: LEARNING TAGS (House Aware) ---
-    let learningTags = [];
-    const merElement = getElement(d.Me?.sign);
-    const moonHouse = d.Mo?.house;
-
-    // 1. Social Setting (The Fix for "Group Learner")
-    // If Moon/Mercury is in 6/8/12, they prefer solitude, even if Element is Air
-    if ([6, 8, 12].includes(moonHouse) || [6, 8, 12].includes(d.Me?.house)) {
-        learningTags.push("Solitary Researcher");
-    } else if (['Fire', 'Air'].includes(merElement)) {
-        learningTags.push("Group Learner");
-    } else {
-        learningTags.push("Self-Taught");
-    }
-
-    // 2. Input Style
-    const ascNak = d.La?.nakshatra || "";
-    if ((ascNak && ascNak.includes('Shravana')) || moonNak?.includes('Shravana')) learningTags.push("Auditory Learner");
-    else if (merElement === 'Fire') learningTags.push("Visual Learner");
-    else if (merElement === 'Earth') learningTags.push("Text-Based Learner");
-    else learningTags.push("Kinesthetic Doer"); 
-
-    // 3. Process
-    if (ascElement === 'Earth' || strongP1.name === 'Saturn') learningTags.push("Structured Step-by-Step");
-    else if (strongP1.name === 'Jupiter') learningTags.push("Conceptual Abstract");
-    else learningTags.push("Experimental");
-
-    // 4. Superpower
-    const merHouse = d.Me?.house || 1;
-    if ([6, 8, 12].includes(merHouse)) learningTags.push("Deep Diver");
-    else if ([1, 5, 9].includes(merHouse)) learningTags.push("Fast Absorber");
-    else if ([2, 6, 10].includes(merHouse)) learningTags.push("Practical Applier");
-    else learningTags.push("Networked Connector");
-
-
-    // --- SECTION D: STRENGTHS (Functional Modifiers) ---
-    // Update Maps to be more accurate
-    const strengthsMap = {
-        Sun: { standard: "Charismatic", withSaturn: "Authoritative" },
-        Mars: { standard: "Decisive", withSaturn: "Disciplined" },
-        Mercury: { standard: "Analytical", withSun: "Intellectual" },
-        Jupiter: { standard: "Wise", withMars: "Crusader" },
-        Venus: { standard: "Creative", withSaturn: "Artistic Structure" },
-        Saturn: { standard: "Resilient", withMars: "Tenacious" }, // Changed 'Patient' to 'Resilient'
-        Moon: { standard: "Empathetic", withSaturn: "Stoic" }
+        // 3. D9 TRUTH FILTER (Validation Layer)
+        // Confirms if physical D1 strength is internally supported in D9.
+        const d9Dignity = d9[pKey]?.dignity === 'Exalted' ? 1.4 : 
+                        (d9[pKey]?.dignity === 'Debilitated' ? 0.6 : 1.0);
+        
+        // 4. VARGOTTAMA CHECK: Double the weight (2.0x) per documentation
+        const vargottamaMod = d1[pKey]?.sign === d9[pKey]?.sign ? 2.0 : 1.0;
+        
+        // Final Calculation
+        console.log(`Calculating Strength for ${planet}: Raw=${rawShad}, Fruitfulness=${fruitfulness}, D9Dignity=${d9Dignity}, VargottamaMod=${vargottamaMod}`);
+        return rawShad * fruitfulness * d9Dignity * vargottamaMod;
     };
 
-    const getNuancedTag = (planetName) => {
-        let tag = strengthsMap[planetName].standard;
-        const conj = getConjunction(planetName);
-        if (conj.includes('Saturn') && planetName !== 'Saturn') tag = strengthsMap[planetName].withSaturn || tag;
-        return tag;
+    // --- LAYER 4: NAKSHATRA BRANDING (Mirror Library) ---
+    const getNakshatraMirror = (nak) => {
+        const library = {
+            'Ashwini': { core: 'Rapid Trailblazer', shadow: 'Impatient Starter' },
+            'Bharani': { core: 'Intense Producer', shadow: 'Burden Bearer' },
+            'Krittika': { core: 'Sharp Analyst', shadow: 'Harsh Critic' },
+            'Rohini': { core: 'Aesthetic Grower', shadow: 'Luxury Obsessed' },
+            'Mrigashira': { core: 'Curious Searcher', shadow: 'Chronic Wanderer' },
+            'Ardra': { core: 'Storm Breaker', shadow: 'Chaos Agent' },
+            'Punarvasu': { core: 'Adaptive Restorer', shadow: 'Repetitive Spirit' },
+            'Pushya': { core: 'Disciplined Nurturer', shadow: 'Rigid Protector' },
+            'Ashlesha': { core: 'Strategic Penetrator', shadow: 'Manipulative Planner' },
+            'Magha': { core: 'Traditional Authority', shadow: 'Ego-Driven Royal' },
+            'Purva Phalguni': { core: 'Creative Relaxer', shadow: 'Pleasure Seeker' },
+            'Uttara Phalguni': { core: 'Devoted Ally', shadow: 'Workaholic Fixer' },
+            'Hasta': { core: 'Precision Craftsman', shadow: 'High-Anxiety Performer' },
+            'Chitra': { core: 'Brilliant Architect', shadow: 'Shallow Perfectionist' },
+            'Swati': { core: 'Independent Mover', shadow: 'Directionless Drifter' },
+            'Vishakha': { core: 'Determined Achiever', shadow: 'Competitive Obsessive' },
+            'Anuradha': { core: 'Loyal Networker', shadow: 'Secretive Strategist' },
+            'Jyeshtha': { core: 'Protective Master', shadow: 'Power-Hungry Elder' },
+            'Mula': { core: 'Radical Root-Breaker', shadow: 'Destructive Truth-Seeker' },
+            'Purva Ashadha': { core: 'Confident Strategist', shadow: 'Over-Ambitious Rival' },
+            'Uttara Ashadha': { core: 'Enduring Leader', shadow: 'Unyielding Stoic' },
+            'Shravana': { core: 'Astute Listener', shadow: 'Information Hoarder' },
+            'Dhanishta': { core: 'Rhythmic High-Achiever', shadow: 'Materialistic Driver' },
+            'Shatabhisha': { core: 'Reclusive Healer', shadow: 'Socially Detached' },
+            'Purva Bhadrapada': { core: 'Intense Visionary', shadow: 'Dark Idealist' },
+            'Uttara Bhadrapada': { core: 'Deep Contemplator', shadow: 'Passive Dreamer' },
+            'Revati': { core: 'Compassionate Guide', shadow: 'Boundless Escapist' }
+        };
+        return library[nak] || { core: 'Universal Soul', shadow: 'Identity Seeker' };
     };
 
-    const finalStrengths = [
-        getNuancedTag(strongP1.name),
-        strengthsMap[strongP2.name].standard,
-        strengthsMap[strongP3.name].standard,
-        strengthsMap[strongP4.name].standard
-    ];
-
-// --- SECTION E: WEAKNESSES (Universal Dominance Fix) ---
-    
-    // 1. Primary Weakness (Lagna Aware)
-    let weak1 = "";
-    const lagnaElement = getElement(d.La?.sign); 
-    
-    if (weakP1.name === 'Saturn') {
-        if (lagnaElement === 'Earth') weak1 = "Prone to Anxiety"; 
-        else if (lagnaElement === 'Air') weak1 = "Inconsistent Focus";
-        else weak1 = "Structure-Averse"; 
-    } 
-    else if (weakP1.name === 'Jupiter') {
-        if (lagnaElement === 'Earth') weak1 = "Skeptical of Optimism"; 
-        else weak1 = "Over-Extending";
-    }
-    else {
-        const wMap = { Sun: "Ego Sensitive", Mars: "Conflict-Avoidant", Moon: "Over-Logical", Mercury: "Detail-Blind", Venus: "Rough Edges" };
-        weak1 = wMap[weakP1.name] || "Seeking Balance";
-    }
-
-    // 2. Secondary Weakness (Standard)
-    const wMapStandard = { 
-        Sun: "Ego Sensitive", Mars: "Impatience", Mercury: "Overthinking", 
-        Jupiter: "Over-Extending", Venus: "Indulgence", Saturn: "Rigidity", Moon: "Moodiness" 
+    // --- HELPERS ---
+    const getHouseLord = (houseNum, lagnaSign) => {
+        const houseSign = ((lagnaSign + houseNum - 2) % 12) + 1;
+        const signOwners = { 1: 'Mars', 2: 'Venus', 3: 'Mercury', 4: 'Moon', 5: 'Sun', 6: 'Mercury', 7: 'Venus', 8: 'Mars', 9: 'Jupiter', 10: 'Saturn', 11: 'Saturn', 12: 'Jupiter' };
+        return signOwners[houseSign];
     };
-    
-    // 3. Blind Spot (The Universal Dominance Logic)
-    let blindSpot = "Balanced View";
-    
-    // Collect the Top 4 Influences (Ascendant + Top 3 Planets)
-    const dominantElements = [
-        lagnaElement, // The Body
-        getElement(d[keyMap[strongP1.name]]?.sign),
-        getElement(d[keyMap[strongP2.name]]?.sign),
-        getElement(d[keyMap[strongP3.name]]?.sign)
-    ];
 
-    // Count frequency
-    const counts = { Fire: 0, Earth: 0, Air: 0, Water: 0 };
-    dominantElements.forEach(e => counts[e] = (counts[e] || 0) + 1);
+    // --- HELPER: LIFE PHASE CALCULATION --- 
+    const getCurrentMahadashaLord = (vimsottariData) => {
+        const now = new Date();
 
-    // LOGIC A: Check for MISSING Elements (The "Gap")
-    if (counts.Earth === 0) blindSpot = "Practicality Gap";
-    else if (counts.Water === 0) blindSpot = "Emotional Detachment";
-    else if (counts.Fire === 0) blindSpot = "Initiative Lag";
-    else if (counts.Air === 0) blindSpot = "Adaptability Issue";
+        // Iterate over maha_dasha_1, maha_dasha_2, etc.
+        for (const key in vimsottariData) {
+            if (key.startsWith('maha_dasha_')) {
+                const dasha = vimsottariData[key];
+                const timeline = dasha.timeline;
 
-    // LOGIC B: Check for EXCESS (The "Overdose") - This Overrides Gaps
-    // If 3 or more out of 4 are the same element, that is the defining struggle.
-    
-    if (counts.Fire >= 3) {
-        blindSpot = "Burnout / Impatience"; // Too much Fire
-    } else if (counts.Air >= 3) {
-        blindSpot = "Analysis Paralysis"; // Too much Air
-    } else if (counts.Water >= 3) {
-        blindSpot = "Over-Sensitivity"; // Too much Water
-    } else if (counts.Earth >= 3) {
-        blindSpot = "Cynicism / Rigidity"; // Too much Earth (Your Case)
-    }
+                if (Array.isArray(timeline) && timeline.length > 0) {
+                    const startDateStr = timeline[0].start;
+                    const endDateStr = timeline[timeline.length - 1].end;
 
-    const finalWeaknesses = [
-        weak1,
-        wMapStandard[weakP2.name], // Weakest Planet
-        wMapStandard[weakP3.name], // 2nd Weakest
-        blindSpot
-    ];
+                    // Create Date objects for comparison. new Date("YYYY-MM") defaults to the 1st of the month.
+                    const startDate = new Date(startDateStr);
+                    
+                    // To get the end of the end-month, we find the 0th day of the *next* month.
+                    const [endYear, endMonth] = endDateStr.split('-').map(Number);
+                    const endDate = new Date(endYear, endMonth, 0);
 
-    // --- SECTION F: LIFE PHASE (TIMING) ---
-    // Calculates the current "Season" of life based on Vimshottari Dasha
-    
-    let currentLord = 'Saturn'; // Default fallback
-    
-    // 1. Try to get explicit current lord from DB
-    if (vimsottari.current_antardasha && vimsottari.current_antardasha.lord) {
-        currentLord = vimsottari.current_antardasha.lord;
-    } else if (vimsottari.current_antardasha_lord) {
-        currentLord = vimsottari.current_antardasha_lord;
-    }
-    
-    // 2. Precise Timeline Traversal (If timeline data exists)
-    const today = new Date();
-    const currentYear = today.getFullYear();
-    const currentMonth = today.getMonth() + 1;
-    const todayStr = `${currentYear}-${String(currentMonth).padStart(2, '0')}`; // e.g., "2026-02"
-    
-    for (const key in vimsottari) {
-        // Check if this key holds a timeline array (e.g., Mahadasha object)
-        if (vimsottari[key] && Array.isArray(vimsottari[key].timeline)) {
-            for (const sub of vimsottari[key].timeline) {
-                // Check if today falls within this period
-                if (todayStr >= sub.start && todayStr <= sub.end) {
-                    // Some APIs call it 'sub', some 'lord'
-                    currentLord = sub.sub || sub.lord || currentLord;
+                    console.log(`Checking Dasha: ${dasha.lord} from ${startDate.toISOString().split('T')[0]} to ${endDate.toISOString().split('T')[0]}`);
+                    if (now >= startDate && now <= endDate) {
+                        return dasha.lord; // e.g., "Jupiter"
+                    }
                 }
             }
         }
-    }
-
-    // 3. Normalize Name (Map 'Sa' -> 'Saturn')
-    const reverseMap = { 
-        'Su':'Sun', 'Mo':'Moon', 'Ma':'Mars', 'Me':'Mercury', 
-        'Ju':'Jupiter', 'Ve':'Venus', 'Sa':'Saturn', 'Ra':'Rahu', 'Ke':'Ketu' 
+        return 'null'; // Fallback if no current dasha is found
     };
-    // Ensure we have the full name
-    const lordName = reverseMap[currentLord] || (keyMap[currentLord] ? currentLord : reverseMap[keyMap[currentLord]] || currentLord);
 
-    // 4. Map Lord to Psychological Phase
-    const phaseMap = {
-        'Saturn': "Building Foundations", // Hard work, structure
-        'Jupiter': "Rapid Growth",        // Wisdom, expansion
-        'Mars': "Career Peak / Action",   // High energy, drive
-        'Sun': "Identity & Authority",    // Recognition, ego
-        'Mercury': "Exploration & Learning", // Business, skills
-        'Venus': "Creative Flow & Comfort", // Relationships, luxury
-        'Rahu': "Deep Transformation",    // Obsession, change
-        'Ketu': "Seeking Clarity",        // Detachment, spirituality
-        'Moon': "Introspection & Healing" // Emotional depth
-    };
+    // --- PROCESSING: MAPPING & FILTERING ---
+    let swot = { strengths: [], weaknesses: [], learning: [], work: [], connections: [] };
+    const categories = [
+        { name: 'work', houses: [10] },
+        { name: 'learning', houses: [4, 5] },
+        { name: 'strengths', houses: [1, 9] },
+        { name: 'connections', houses: [7, 11] }
+    ];
+
+    categories.forEach(cat => {
+        // STEP A: Find all planets physically in these houses (Bhava Chalit)
+        const occupants = Object.keys(keyMap).filter(p => cat.houses.includes(bc[keyMap[p]]?.house));
+        
+        // STEP B: Find the Lords of these houses (Guaranteed fallback)
+        const lords = cat.houses.map(h => getHouseLord(h, lagna));
+        
+        // Combine and remove duplicates
+        const relevantPlanets = [...new Set([...occupants, ...lords])];
+
+        relevantPlanets.forEach(p => {
+            const nature = getFunctionalNature(p, lagna); // Use Layer 1 Filter
+            const totalStrength = calculateStrength(p);
+            const branding = getNakshatraMirror(d1[keyMap[p]]?.nakshatra);
+
+            // Layer 4 Branding Logic
+            if (nature === 'Benefic' && totalStrength > 110) {
+                swot[cat.name].push(`${branding.core} (Core Pillar)`);
+            } else if (nature === 'Malefic' && totalStrength > 110) {
+                swot.weaknesses.push(`${branding.shadow} (Shadow Power)`);
+            } else if (totalStrength >= 90 && totalStrength <= 110) {
+                swot[cat.name].push(`${branding.core} (Stable Foundation)`);
+            } else {
+                swot.weaknesses.push(`${branding.shadow} (Blind Spot)`);
+            }
+        });
+    });
+
+
+    // --- LIFE PHASE CALCULATION ---
+    const phaseMap = { 'Saturn': "Building Foundations", 'Jupiter': "Rapid Growth", 'Mars': "Career Peak / Action", 'Sun': "Identity & Authority", 'Mercury': "Exploration & Learning", 'Venus': "Creative Flow & Comfort", 'Rahu': "Deep Transformation", 'Ketu': "Seeking Clarity", 'Moon': "Introspection & Healing" };
+    const lordFullName = getCurrentMahadashaLord(vimsottari);
+
+    // --- DEBUG LOGGING FOR TESTING --- Rapid Growth
+    console.log(`--- SWOT TAGS GENERATION REPORT ---`);
+    console.log(`Current Life Phase: ${phaseMap[lordFullName] || "Building Foundations"}`);
     
-    const currentPhase = phaseMap[lordName] || "Building Foundations";
+    Object.keys(swot).forEach(category => {
+        if (swot[category].length > 0) {
+            console.log(`[${category.toUpperCase()}]`);
+            swot[category].forEach(tag => console.log(` - ${tag}`));
+        } else {
+            console.log(`[${category.toUpperCase()}] No tags generated.`);
+        }
+    });
 
     return {
         header_tags: {
-            archetype: workTags[0],
-            // power_planet: strongP1.name, // need more accuracy before adding this
-            // elemental_balance: `${ascElement} Dominant`, // need more accuracy before adding this
-            current_life_phase_tag: currentPhase
+            archetype: swot.work[0] || swot.strengths[0] || "The Seeker",
+            current_life_phase_tag: phaseMap[lordFullName] || "Building Foundations"
         },
         swot_analysis: {
-            strengths_tags: finalStrengths,
-            weaknesses_tags: finalWeaknesses,
-            learning_tags: learningTags,
-            work_tags: workTags
+            strengths_tags: swot.strengths.slice(0, 4),
+            weaknesses_tags: swot.weaknesses.slice(0, 4),
+            learning_tags: swot.learning.slice(0, 4),
+            work_tags: swot.work.slice(0, 4),
+            connections_tags: swot.connections.slice(0, 4)
         }
     };
 };
+
+calculateTags(); // For testing purposes, we can call the function directly. In production, this will be called with user data as an argument.
 
 module.exports = { calculateTags };
