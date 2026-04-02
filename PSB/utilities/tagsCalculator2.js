@@ -1,7 +1,7 @@
 const calculateTags = (user) => { //remove comment in production.
     
 // const calculateTags = () => { //remove comment in testing
-    // const user = require('./testUser.json'); //remove comment in testing
+//     const user = require('./testUser.json'); //remove comment in testing
 
     // 1. DATA EXTRACTION (3-Chart Architecture)
     const bc = user.bhava_chalit || {}; 
@@ -76,35 +76,203 @@ const calculateTags = (user) => { //remove comment in production.
     // --- LAYER 4: NAKSHATRA BRANDING (Mirror Library) ---
     const getNakshatraMirror = (nak) => {
         const library = {
-            'Ashwini': { core: 'Rapid Trailblazer', shadow: 'Impatient Starter' },
-            'Bharani': { core: 'Intense Producer', shadow: 'Burden Bearer' },
-            'Krittika': { core: 'Sharp Analyst', shadow: 'Harsh Critic' },
-            'Rohini': { core: 'Aesthetic Grower', shadow: 'Luxury Obsessed' },
-            'Mrigashira': { core: 'Curious Searcher', shadow: 'Chronic Wanderer' },
-            'Ardra': { core: 'Storm Breaker', shadow: 'Chaos Agent' },
-            'Punarvasu': { core: 'Adaptive Restorer', shadow: 'Repetitive Spirit' },
-            'Pushya': { core: 'Disciplined Nurturer', shadow: 'Rigid Protector' },
-            'Ashlesha': { core: 'Strategic Penetrator', shadow: 'Manipulative Planner' },
-            'Magha': { core: 'Traditional Authority', shadow: 'Ego-Driven Royal' },
-            'Purva Phalguni': { core: 'Creative Relaxer', shadow: 'Pleasure Seeker' },
-            'Uttara Phalguni': { core: 'Devoted Ally', shadow: 'Workaholic Fixer' },
-            'Hasta': { core: 'Precision Craftsman', shadow: 'High-Anxiety Performer' },
-            'Chitra': { core: 'Brilliant Architect', shadow: 'Shallow Perfectionist' },
-            'Swati': { core: 'Independent Mover', shadow: 'Directionless Drifter' },
-            'Vishakha': { core: 'Determined Achiever', shadow: 'Competitive Obsessive' },
-            'Anuradha': { core: 'Loyal Networker', shadow: 'Secretive Strategist' },
-            'Jyeshtha': { core: 'Protective Master', shadow: 'Power-Hungry Elder' },
-            'Mula': { core: 'Radical Root-Breaker', shadow: 'Destructive Truth-Seeker' },
-            'Purva Ashadha': { core: 'Confident Strategist', shadow: 'Over-Ambitious Rival' },
-            'Uttara Ashadha': { core: 'Enduring Leader', shadow: 'Unyielding Stoic' },
-            'Shravana': { core: 'Astute Listener', shadow: 'Information Hoarder' },
-            'Dhanishta': { core: 'Rhythmic High-Achiever', shadow: 'Materialistic Driver' },
-            'Shatabhisha': { core: 'Reclusive Healer', shadow: 'Socially Detached' },
-            'Purva Bhadrapada': { core: 'Intense Visionary', shadow: 'Dark Idealist' },
-            'Uttara Bhadrapada': { core: 'Deep Contemplator', shadow: 'Passive Dreamer' },
-            'Revati': { core: 'Compassionate Guide', shadow: 'Boundless Escapist' }
+            'Ashwini': {
+                work: { core: 'Fast-Paced Innovator', shadow: 'Impulsive Starter' },
+                learning: { core: 'Rapid Concept Absorber', shadow: 'Surface-Level Student' },
+                connections: { core: 'Dynamic Networker', shadow: 'Tactless Friend' },
+                strengths: { core: 'Swift Decision Maker', shadow: 'Reckless Risk-Taker' },
+                weakness: { core: 'Premature Execution', shadow: 'Fear of Boredom/Stillness' }
+            },
+            'Bharani': {
+                work: { core: 'Methodical Executioner', shadow: 'Burdened Over-Worker' },
+                learning: { core: 'Deep Discipline Scholar', shadow: 'Stagnant Researcher' },
+                connections: { core: 'Intense Bond-Maker', shadow: 'Possessive Partner' },
+                strengths: { core: 'Resilient Producer', shadow: 'Stubborn Perfectionist' },
+                weakness: { core: 'Emotional Extremism', shadow: 'Inability to Let Go' }
+            },
+            'Krittika': {
+                work: { core: 'Decisive Leader', shadow: 'Harsh Manager' },
+                learning: { core: 'Sharp Logic Analyst', shadow: 'Sarcastic Peer' },
+                connections: { core: 'Direct Truth-Teller', shadow: 'Blunt Critic' },
+                strengths: { core: 'Focused Purifier', shadow: 'Angry Reformer' },
+                weakness: { core: 'Combative Defense', shadow: 'Fragile Internal Worth' }
+            },
+            'Rohini': {
+                work: { core: 'Creative Visionary', shadow: 'Luxury Obsessed' },
+                learning: { core: 'Sensory Absorber', shadow: 'Distracted Student' },
+                connections: { core: 'Nurturing Friend', shadow: 'Possessive Ally' },
+                strengths: { core: 'Organic Grower', shadow: 'Materialistic Clinger' },
+                weakness: { core: 'Material Addiction', shadow: 'Emotional Shallowness' }
+            },
+            'Mrigashira': {
+                work: { core: 'Agile Explorer', shadow: 'Chronic Wanderer' },
+                learning: { core: 'Multi-Disciplinary Scholar', shadow: 'Shallow Researcher' },
+                connections: { core: 'Friendly Debater', shadow: 'Uncommitted Partner' },
+                strengths: { core: 'Inquisitive Mind', shadow: 'Anxious Searcher' },
+                weakness: { core: 'Decision Paralysis', shadow: 'Chronic Discontent' }
+            },
+            'Ardra': {
+                work: { core: 'Systems Disruptor', shadow: 'Chaos Driver' },
+                learning: { core: 'Tech-Savvy Learner', shadow: 'Cynical Debater' },
+                connections: { core: 'Authentic Mirror', shadow: 'Emotional Disruptor' },
+                strengths: { core: 'Storm-Breaker', shadow: 'Self-Destructive Catalyst' },
+                weakness: { core: 'Rehabilitative Chaos', shadow: 'Addiction to Crisis' }
+            },
+            'Punarvasu': {
+                work: { core: 'Resilient Fixer', shadow: 'Repetitive Planner' },
+                learning: { core: 'Holistic Learner', shadow: 'Stuck in Basics' },
+                connections: { core: 'Rejuvenating Guide', shadow: 'Over-Protective Parent' },
+                strengths: { core: 'Adaptive Restorer', shadow: 'Insecure Traditionalist' },
+                weakness: { core: 'Comfort-Zone Stagnation', shadow: 'Fear of Originality' }
+            },
+            'Pushya': {
+                work: { core: 'Principled Mentor', shadow: 'Rigid Bureaucrat' },
+                learning: { core: 'Structured Scholar', shadow: 'Narrow-Minded Student' },
+                connections: { core: 'Loyal Guardian', shadow: 'Over-Critical Peer' },
+                strengths: { core: 'Disciplined Nurturer', shadow: 'Moralistic Controller' },
+                weakness: { core: 'Smothering Control', shadow: 'Need for Moral Superiority' }
+            },
+            'Ashlesha': {
+                work: { core: 'Strategic Negotiator', shadow: 'Manipulative Player' },
+                learning: { core: 'Investigative Thinker', shadow: 'Paranoid Researcher' },
+                connections: { core: 'Insightful Ally', shadow: 'Calculating Partner' },
+                strengths: { core: 'Intense Protector', shadow: 'Cold Strategist' },
+                weakness: { core: 'Calculated Deception', shadow: 'Fundamental Distrust of Others' }
+            },
+            'Magha': {
+                work: { core: 'Legacy Builder', shadow: 'Ego-Driven Boss' },
+                learning: { core: 'Contextual Historian', shadow: 'Elitist Student' },
+                connections: { core: 'Respectful Peer', shadow: 'Status-Conscious Friend' },
+                strengths: { core: 'Traditional Authority', shadow: 'Arrogant Royal' },
+                weakness: { core: 'Authoritarian Rigidity', shadow: 'Terror of Being Irrelevant' }
+            },
+            'Purva Phalguni': {
+                work: { core: 'Effortless Producer', shadow: 'Indulgent Procrastinator' },
+                learning: { core: 'Social Concept Learner', shadow: 'Lazy Scholar' },
+                connections: { core: 'Fun-Loving Companion', shadow: 'Vain Socialite' },
+                strengths: { core: 'Creative Relaxer', shadow: 'Hedonistic Spirit' },
+                weakness: { core: 'Narcissistic Indulgence', shadow: 'Aversion to Effort' }
+            },
+            'Uttara Phalguni': {
+                work: { core: 'Reliable Partner', shadow: 'Workaholic Fixer' },
+                learning: { core: 'Practical Scholar', shadow: 'Over-Responsible Student' },
+                connections: { core: 'Devoted Helper', shadow: 'Self-Sacrificing Ally' },
+                strengths: { core: 'Noble Servant', shadow: 'Burnout-Prone Giver' },
+                weakness: { core: 'Martyr Complex', shadow: 'Inability to Set Boundaries' }
+            },
+            'Hasta': {
+                work: { core: 'Precision Craftsman', shadow: 'Micro-Manager' },
+                learning: { core: 'Kinesthetic Master', shadow: 'High-Anxiety Learner' },
+                connections: { core: 'Skilled Supporter', shadow: 'Controlling Assistant' },
+                strengths: { core: 'Manifestation Expert', shadow: 'Insecure Performer' },
+                weakness: { core: 'Manipulative Dexterity', shadow: 'Deep-Seated Insecurity' }
+            },
+            'Chitra': {
+                work: { core: 'Brilliant Architect', shadow: 'Shallow Perfectionist' },
+                learning: { core: 'Visual Design Learner', shadow: 'Form-over-Function Student' },
+                connections: { core: 'Charismatic Socialite', shadow: 'Image-Conscious Ally' },
+                strengths: { core: 'Creative Problem Solver', shadow: 'Criticizing Spirit' },
+                weakness: { core: 'Aesthetic Superficiality', shadow: 'Fixation on Appearances' }
+            },
+            'Swati': {
+                work: { core: 'Independent Strategist', shadow: 'Directionless Drifter' },
+                learning: { core: 'Flexible Thinker', shadow: 'Unsteady Student' },
+                connections: { core: 'Diplomatic Peer', shadow: 'Fickle Associate' },
+                strengths: { core: 'Adaptive Soul', shadow: 'Indecisive Individualist' },
+                weakness: { core: 'Chronic Indecision', shadow: 'Lack of Internal Core' }
+            },
+            'Vishakha': {
+                work: { core: 'High-Yield Achiever', shadow: 'Competitive Obsessive' },
+                learning: { core: 'Goal-Oriented Scholar', shadow: 'Ruthless Competitor' },
+                connections: { core: 'Ambitious Partner', shadow: 'Jealous Peer' },
+                strengths: { core: 'Focused Conqueror', shadow: 'Single-Minded Rival' },
+                weakness: { core: 'Ruthless Ambition', shadow: 'Internal Void of Emptiness' }
+            },
+            'Anuradha': {
+                work: { core: 'Collaborative Weaver', shadow: 'Secretive Lobbyist' },
+                learning: { core: 'Collaborative Learner', shadow: 'Hidden Strategist' },
+                connections: { core: 'Devoted Networker', shadow: 'Secretive Friend' },
+                strengths: { core: 'Loyal Revolutionary', shadow: 'Passive-Aggressive Ally' },
+                weakness: { core: 'Emotional Secrecy', shadow: 'Fear of Vulnerability' }
+            },
+            'Jyeshtha': {
+                work: { core: 'Executive Master', shadow: 'Power-Hungry Controller' },
+                learning: { core: 'Master of Complexity', shadow: 'Arrogant Scholar' },
+                connections: { core: 'Empowering Mentor', shadow: 'Domineering Leader' },
+                strengths: { core: 'Protective Power', shadow: 'Insecure Superior' },
+                weakness: { core: 'Paranoid Dominance', shadow: 'Fragile Ego Protection' }
+            },
+            'Mula': {
+                work: { core: 'Radical Truth-Seeker', shadow: 'Destructive Innovator' },
+                learning: { core: 'Deep Root Researcher', shadow: 'Nihilistic Learner' },
+                connections: { core: 'Truth-Seeking Ally', shadow: 'Destructive Partner' },
+                strengths: { core: 'Foundation Breaker', shadow: 'Chaos-Prone Searcher' },
+                weakness: { core: 'Nihilistic Sabotage', shadow: 'Rage Against Existence' }
+            },
+            'Purva Ashadha': {
+                work: { core: 'Confident Tactician', shadow: 'Over-Ambitious Rival' },
+                learning: { core: 'Visionary Student', shadow: 'Stubborn Believer' },
+                connections: { core: 'Inspiring Friend', shadow: 'Arrogant Peer' },
+                strengths: { core: 'Invincible Will', shadow: 'Fanatical Dreamer' },
+                weakness: { core: 'Blind Over-Confidence', shadow: 'Delusional Ego' }
+            },
+            'Uttara Ashadha': {
+                work: { core: 'Unyielding Leader', shadow: 'Stoic Workaholic' },
+                learning: { core: 'Enduring Scholar', shadow: 'Dry Academic' },
+                connections: { core: 'Steady Rock', shadow: 'Cold Companion' },
+                strengths: { core: 'Timeless Authority', shadow: 'Unyielding Traditionalist' },
+                weakness: { core: 'Cold Isolation', shadow: 'Inability to Process Emotion' }
+            },
+            'Shravana': {
+                work: { core: 'Strategic Consultant', shadow: 'Information Hoarder' },
+                learning: { core: 'Auditory Scholar', shadow: 'Passive Listener' },
+                connections: { core: 'Empathetic Counselor', shadow: 'Over-Sensitive Peer' },
+                strengths: { core: 'Deep Wisdom Access', shadow: 'Socially Detached' },
+                weakness: { core: 'Passive Observation', shadow: 'Fear of Taking Action' }
+            },
+            'Dhanishta': {
+                work: { core: 'Rhythmic Executor', shadow: 'Materialistic Driver' },
+                learning: { core: 'Pattern Recognizer', shadow: 'Status-Driven Learner' },
+                connections: { core: 'Reliable Ally', shadow: 'Social Climber' },
+                strengths: { core: 'High-Frequency Achiever', shadow: 'Cold Ambitionist' },
+                weakness: { core: 'Materialistic Coldness', shadow: 'Validation via Assets' }
+            },
+            'Shatabhisha': {
+                work: { core: 'Complex Problem Solver', shadow: 'Socially Detached' },
+                learning: { core: 'Scientific Researcher', shadow: 'Cold Analyst' },
+                connections: { core: 'Guarded Healer', shadow: 'Detached Observer' },
+                strengths: { core: 'Network Visionary', shadow: 'Isolated Thinker' },
+                weakness: { core: 'Cynical Isolation', shadow: 'Fundamental Alienation' }
+            },
+            'Purva Bhadrapada': {
+                work: { core: 'Intense Visionary', shadow: 'Dark Idealist' },
+                learning: { core: 'Esoteric Thinker', shadow: 'Overwhelmed Student' },
+                connections: { core: 'Deep Soul-Mate', shadow: 'Melancholic Ally' },
+                strengths: { core: 'Sacrificial Fire', shadow: 'Self-Tormenting Soul' },
+                weakness: { core: 'Fanatical Extremism', shadow: 'Internal Darkness' }
+            },
+            'Uttara Bhadrapada': {
+                work: { core: 'Deep Systems Thinker', shadow: 'Passive Dreamer' },
+                learning: { core: 'Philosophical Scholar', shadow: 'Lazy Contemplator' },
+                connections: { core: 'Calm Support', shadow: 'Indifferent Friend' },
+                strengths: { core: 'Wisdom Anchor', shadow: 'Procrastinating Visionary' },
+                weakness: { core: 'Emotional Paralysis', shadow: 'Aversion to Reality' }
+            },
+            'Revati': {
+                work: { core: 'Empathetic Guide', shadow: 'Boundless Escapist' },
+                learning: { core: 'Intuitive Polymath', shadow: 'Daydreaming Student' },
+                connections: { core: 'Kind Shepherd', shadow: 'Boundary-less Partner' },
+                strengths: { core: 'Universal Protector', shadow: 'Gullible Giver' },
+                weakness: { core: 'Total Boundary Loss', shadow: 'Addiction to Fantasy' }
+            }
         };
-        return library[nak] || { core: 'Universal Soul', shadow: 'Identity Seeker' };
+        const defaultBranding = {
+            work: { core: 'Versatile Contributor', shadow: 'Unfocused Worker' },
+            learning: { core: 'Adaptable Learner', shadow: 'Scattered Student' },
+            connections: { core: 'Open Networker', shadow: 'Detached Peer' },
+            strengths: { core: 'Universal Soul', shadow: 'Identity Seeker' }
+        };
+        return library[nak] || defaultBranding;
     };
 
     // --- HELPERS ---
@@ -146,12 +314,27 @@ const calculateTags = (user) => { //remove comment in production.
     };
 
     // --- PROCESSING: MAPPING & FILTERING ---
-    let swot = { strengths: [], weaknesses: [], learning: [], work: [], connections: [] };
+    let swot = {
+        strengths: { "Core Pillar": [], "Shadow Power": [], "Stable Foundation": [], "Blind Spot": [] },
+        weaknesses: { "Core Pillar": [], "Shadow Power": [], "Stable Foundation": [], "Blind Spot": [] },
+        learning: { "Core Pillar": [], "Shadow Power": [], "Stable Foundation": [], "Blind Spot": [] },
+        work: { "Core Pillar": [], "Shadow Power": [], "Stable Foundation": [], "Blind Spot": [] },
+        connections: { "Core Pillar": [], "Shadow Power": [], "Stable Foundation": [], "Blind Spot": [] }
+    };
     const categories = [
-        { name: 'work', houses: [10] },
-        { name: 'learning', houses: [4, 5] },
-        { name: 'strengths', houses: [1, 9] },
-        { name: 'connections', houses: [7, 11] }
+        // 10 = Career Peak, 6 = Daily Grind/Problem Solving, 2 = Wealth Generation
+        { name: 'work', houses: [10, 6, 2] }, 
+        
+        // 4 = Basic Edu, 5 = Intelligence/Algorithms, 3 = Hands-on Skills, 9 = Higher Wisdom
+        { name: 'learning', houses: [4, 5, 3, 9] }, 
+        
+        // 1 = Self, 9 = Luck, 5 = Creative Mind
+        { name: 'strengths', houses: [1, 9, 5] }, 
+        
+        // 7 = Partnerships, 11 = Networks/Masses, 3 = Peers/Classmates
+        { name: 'connections', houses: [7, 11, 3] },
+
+        { name: 'weaknesses', houses: [6, 8, 12] } // Add this line
     ];
 
     categories.forEach(cat => {
@@ -167,17 +350,35 @@ const calculateTags = (user) => { //remove comment in production.
         relevantPlanets.forEach(p => {
             const nature = getFunctionalNature(p, lagna); // Use Layer 1 Filter
             const totalStrength = calculateStrength(p);
-            const branding = getNakshatraMirror(d1[keyMap[p]]?.nakshatra);
+            const planetNak = d1[keyMap[p]]?.nakshatra;
+            const branding = getNakshatraMirror(planetNak);
+            const planetFullName = reverseMap[p];
 
-            // Layer 4 Branding Logic
-            if (nature === 'Benefic' && totalStrength > 110) {
-                swot[cat.name].push(`${branding.core} (Core Pillar)`);
-            } else if (nature === 'Malefic' && totalStrength > 110) {
-                swot.weaknesses.push(`${branding.shadow} (Shadow Power)`);
-            } else if (totalStrength >= 90 && totalStrength <= 110) {
-                swot[cat.name].push(`${branding.core} (Stable Foundation)`);
+            // Get the category-specific branding. Fallback to 'strengths' if a specific category isn't defined.
+            const categoryBranding = branding[cat.name] || branding.strengths;
+
+            if (cat.name === 'weaknesses') {
+                // --- Special Logic for Weaknesses Category ---
+                // Planets in houses 6, 8, 12 are inherently challenging.
+                // We classify them only as Shadow Power (if strong) or Blind Spot (if weak).
+                const weaknessBranding = branding.weakness || branding.strengths; // Use specific 'weakness' branding if available
+
+                if (totalStrength > 100) { // A strong planet in a dusthana is a "Shadow Power"
+                    swot.weaknesses["Shadow Power"].push(`${weaknessBranding.shadow}`);
+                } else { // A weaker planet is a "Blind Spot"
+                    swot.weaknesses["Blind Spot"].push(`${weaknessBranding.shadow}`);
+                }
             } else {
-                swot.weaknesses.push(`${branding.shadow} (Blind Spot)`);
+                // --- Standard Logic for all other categories ---
+                if (nature === 'Benefic' && totalStrength > 110) {
+                    swot[cat.name]["Core Pillar"].push(`${categoryBranding.core}`);
+                } else if (nature === 'Malefic' && totalStrength > 110) {
+                    swot[cat.name]["Shadow Power"].push(`${categoryBranding.shadow}`);
+                } else if (totalStrength >= 90 && totalStrength <= 110) {
+                    swot[cat.name]["Stable Foundation"].push(`${categoryBranding.core}`);
+                } else {
+                    swot[cat.name]["Blind Spot"].push(`${categoryBranding.shadow}`);
+                }
             }
         });
     });
@@ -191,30 +392,38 @@ const calculateTags = (user) => { //remove comment in production.
     console.log(`--- SWOT TAGS GENERATION REPORT ---`);
     console.log(`Current Life Phase: ${phaseMap[lordFullName] || "Building Foundations"}`);
     
-    Object.keys(swot).forEach(category => {
-        if (swot[category].length > 0) {
-            console.log(`[${category.toUpperCase()}]`);
-            swot[category].forEach(tag => console.log(` - ${tag}`));
-        } else {
-            console.log(`[${category.toUpperCase()}] No tags generated.`);
+    for (const categoryName in swot) {
+        console.log(`[${categoryName.toUpperCase()}]`);
+        let hasTags = false;
+        for (const subDivision in swot[categoryName]) {
+            if (swot[categoryName][subDivision].length > 0) {
+                hasTags = true;
+                console.log(`  ${subDivision}:`);
+                swot[categoryName][subDivision].forEach(tag => console.log(`- ${tag}`));
+            }
         }
-    });
+        if (!hasTags) {
+            console.log(`  No tags generated.`);
+        }
+    }
 
     return {
         header_tags: {
-            archetype: swot.work[0] || swot.strengths[0] || "The Seeker",
+            // Archetype logic needs to be updated to pick from sub-divisions
+            archetype: swot.work["Core Pillar"][0] || swot.work["Stable Foundation"][0] || 
+                       swot.strengths["Core Pillar"][0] || swot.strengths["Stable Foundation"][0] || "The Seeker",
             current_life_phase_tag: phaseMap[lordFullName] || "Building Foundations"
         },
         swot_analysis: {
-            strengths_tags: swot.strengths.slice(0, 4),
-            weaknesses_tags: swot.weaknesses.slice(0, 4),
-            learning_tags: swot.learning.slice(0, 4),
-            work_tags: swot.work.slice(0, 4),
-            connections_tags: swot.connections.slice(0, 4)
+            strengths_tags: swot.strengths,
+            weaknesses_tags: swot.weaknesses,
+            learning_tags: swot.learning,
+            work_tags: swot.work,
+            connections_tags: swot.connections
         }
     };
 };
 
-calculateTags(); // For testing purposes, we can call the function directly. In production, this will be called with user data as an argument.
+// calculateTags(); // For testing purposes, we can call the function directly. In production, this will be called with user data as an argument.
 
 module.exports = { calculateTags };
