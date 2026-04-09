@@ -130,14 +130,33 @@ export default function App() {
         console.error("Profile data not found in API response");
         return;
       }
+
+      // Helper function to process tag objects into an array of {name, category}
+      const processTags = (tagObject) => {
+        if (!tagObject || typeof tagObject !== 'object') {
+          return [];
+        }
+        const result = [];
+        for (const category in tagObject) {
+          if (Array.isArray(tagObject[category])) {
+            tagObject[category].forEach(tag => {
+              result.push({ name: tag.name, category: tag.subdivision });
+            });
+          }
+        }
+        return result;
+      };
       
       // Set Tags
       setTags({
-        strength_tags: profileData.strength_tags || [],
-        weakness_tags: profileData.weakness_tags || [],
-        learning_tags: profileData.learning_tags || [],
-        work_tags: profileData.work_tags || []
+        strength_tags: processTags(profileData.strength_tags),
+        weakness_tags: processTags(profileData.weakness_tags),
+        learning_tags: processTags(profileData.learning_tags),
+        work_tags: processTags(profileData.work_tags),
+        connection_tags: processTags(profileData.connection_tags),
       });
+
+      console.log('Raw tags data::', tags);
 
       // Set Profile Status
       const data = {
@@ -334,20 +353,51 @@ export default function App() {
     }
   };
 
+  // Helper function to process and sort tags based on a priority order
+  const processAndSortTags = (tagArray) => {
+    const priorityOrder = {
+      'Core Pillar': 1,
+      'Stable Foundation': 2,
+      'Shadow Power': 3,
+      'Blind Spot': 4,
+    };
+
+    const mappedTags = (tagArray || []).map(tag => ({
+      name: tag.name.replace(/_/g, ' '),
+      category: tag.category
+    }));
+
+    return mappedTags.sort((a, b) => {
+      const priorityA = priorityOrder[a.category] || 5; // Lower number = higher priority
+      const priorityB = priorityOrder[b.category] || 5;
+      return priorityA - priorityB;
+    });
+  };
+
   const personalityTraits = tags ? [
     {
       category: 'Strengths',
-      traits: (tags.strength_tags || []).map(tag => ({ name: tag.replace(/_/g, ' ')}))
+      traits: processAndSortTags(tags.strength_tags)
     },
     {
-      category: 'Operational style',
-      traits: [...(tags.work_tags || []), ...(tags.learning_tags || [])].map(tag => ({ name: tag.replace(/_/g, ' ') })),
+      category: 'Work Nature',
+      traits: processAndSortTags(tags.work_tags)
+    },
+    {
+      category: 'Learning Style',
+      traits: processAndSortTags(tags.learning_tags)
+    },
+    {
+      category: 'Connections',
+      traits: processAndSortTags(tags.connection_tags)
     },
     ...(userProfile && currentUserId && String(userProfile.id) === String(currentUserId) ? [{
       category: 'Weaknesses',
-      traits: (tags.weakness_tags || []).map(tag => ({ name: tag.replace(/_/g, ' ')}))
+      traits: processAndSortTags(tags.weakness_tags)
     }] : []),
   ] : [];
+
+  console.log('Processed personality traits for rendering:', personalityTraits);
 
   const areTagsEmpty = tags &&
     tags.strength_tags.length === 0 &&
@@ -736,11 +786,47 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
   );
 };
 
-const TraitItem = ({ name }) => (
-  <div className="d-flex align-items-center justify-content-start ">
-    <span className=" traitText d-flex">{name}</span>
-  </div>
-);
+const TraitItem = ({ name, category }) => {
+  let traitStyle = {};
+
+  switch (category) {
+    case 'Core Pillar':
+      traitStyle = {
+        borderColor: 'rgba(234, 88, 12, 0.7)', // orange-600 with opacity
+        color: 'rgba(251, 146, 60, 1)', // orange-400
+        backgroundColor: 'rgba(255, 247, 237, 0.1)', // orange-50 with opacity
+        borderWidth: '1px',
+        borderStyle: 'solid'
+      };
+      break;
+    case 'Blind Spot':
+      traitStyle = {
+        borderColor: 'rgba(220, 53, 69, 0.7)', // red-600 with opacity
+        color: 'rgba(248, 113, 113, 1)', // red-400
+        backgroundColor: 'rgba(255, 237, 237, 0.1)', // red-50 with opacity
+        borderWidth: '1px',
+        borderStyle: 'solid'
+      };
+      break;
+    case 'Shadow Power':
+      traitStyle = {
+        borderColor: 'rgba(155, 140, 247, 0.7)', // purple-500 with opacity
+        color: 'rgba(192, 182, 255, 1)', // purple-300
+        backgroundColor: 'rgba(245, 243, 255, 0.1)', // purple-50 with opacity
+        borderWidth: '1px',
+        borderStyle: 'solid'
+      };
+      break;
+    default:
+      traitStyle = {}; // Default style for other categories
+  }
+
+  return (
+    <div className="d-flex align-items-center justify-content-start ">
+      <span className="traitText d-flex" style={traitStyle}>{name}</span>
+    </div>
+  );
+};
 
 const TraitCategory = ({ category, traits }) => (
   <div className="mb-4">
@@ -758,7 +844,7 @@ const TraitCategory = ({ category, traits }) => (
       }}>
       {traits.map((trait, index) => (
         <div key={`${trait.name}-${index}`} style={{ flex: '0 0 auto' }}>
-          <TraitItem name={trait.name}  />
+          <TraitItem name={trait.name} category={trait.category} />
         </div>
       ))}
     </div>

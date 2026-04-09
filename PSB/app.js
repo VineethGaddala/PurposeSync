@@ -126,7 +126,6 @@ const startServer = async () => {
   app.use("/user", astroAPI_Routes);
   app.use("/user", storyModeRoute);
   app.use("/user", tagsRoute); // Add the new tags route
-  app.use("/user", storyModeRoute);
   app.use("/user", profilesRoute);
   app.use("/user", deepDiveRoute);
   app.use("/user", exploreProfiles);

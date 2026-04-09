@@ -364,20 +364,20 @@ const calculateTags = (user) => { //remove comment in production.
                 const weaknessBranding = branding.weakness || branding.strengths; // Use specific 'weakness' branding if available
 
                 if (totalStrength > 100) { // A strong planet in a dusthana is a "Shadow Power"
-                    swot.weaknesses["Shadow Power"].push(`${weaknessBranding.shadow}`);
+                    swot.weaknesses["Shadow Power"].push({ name: `${weaknessBranding.shadow}`, subdivision: "Shadow Power" });
                 } else { // A weaker planet is a "Blind Spot"
-                    swot.weaknesses["Blind Spot"].push(`${weaknessBranding.shadow}`);
+                    swot.weaknesses["Blind Spot"].push({ name: `${weaknessBranding.shadow}`, subdivision: "Blind Spot" });
                 }
             } else {
                 // --- Standard Logic for all other categories ---
                 if (nature === 'Benefic' && totalStrength > 110) {
-                    swot[cat.name]["Core Pillar"].push(`${categoryBranding.core}`);
-                } else if (nature === 'Malefic' && totalStrength > 110) {
-                    swot[cat.name]["Shadow Power"].push(`${categoryBranding.shadow}`);
+                    swot[cat.name]["Core Pillar"].push({ name: `${categoryBranding.core}`, subdivision: "Core Pillar" });
                 } else if (totalStrength >= 90 && totalStrength <= 110) {
-                    swot[cat.name]["Stable Foundation"].push(`${categoryBranding.core}`);
+                    swot[cat.name]["Stable Foundation"].push({ name: `${categoryBranding.core}`, subdivision: "Stable Foundation" });
+                } else if (nature === 'Malefic' && totalStrength > 110) {
+                    swot[cat.name]["Shadow Power"].push({ name: `${categoryBranding.shadow}`, subdivision: "Shadow Power" });
                 } else {
-                    swot[cat.name]["Blind Spot"].push(`${categoryBranding.shadow}`);
+                    swot[cat.name]["Blind Spot"].push({ name: `${categoryBranding.shadow}`, subdivision: "Blind Spot" });
                 }
             }
         });
@@ -388,30 +388,30 @@ const calculateTags = (user) => { //remove comment in production.
     const phaseMap = { 'Saturn': "Building Foundations", 'Jupiter': "Rapid Growth", 'Mars': "Career Peak / Action", 'Sun': "Identity & Authority", 'Mercury': "Exploration & Learning", 'Venus': "Creative Flow & Comfort", 'Rahu': "Deep Transformation", 'Ketu': "Seeking Clarity", 'Moon': "Introspection & Healing" };
     const lordFullName = getCurrentMahadashaLord(vimsottari);
 
-    // --- DEBUG LOGGING FOR TESTING --- Rapid Growth
-    console.log(`--- SWOT TAGS GENERATION REPORT ---`);
-    console.log(`Current Life Phase: ${phaseMap[lordFullName] || "Building Foundations"}`);
+    // // --- DEBUG LOGGING FOR TESTING --- Rapid Growth
+    // console.log(`--- SWOT TAGS GENERATION REPORT ---`);
+    // console.log(`Current Life Phase: ${phaseMap[lordFullName] || "Building Foundations"}`);
     
-    for (const categoryName in swot) {
-        console.log(`[${categoryName.toUpperCase()}]`);
-        let hasTags = false;
-        for (const subDivision in swot[categoryName]) {
-            if (swot[categoryName][subDivision].length > 0) {
-                hasTags = true;
-                console.log(`  ${subDivision}:`);
-                swot[categoryName][subDivision].forEach(tag => console.log(`- ${tag}`));
-            }
-        }
-        if (!hasTags) {
-            console.log(`  No tags generated.`);
-        }
-    }
+    // for (const categoryName in swot) {
+    //     console.log(`[${categoryName.toUpperCase()}]`);
+    //     let hasTags = false;
+    //     for (const subDivision in swot[categoryName]) {
+    //         if (swot[categoryName][subDivision].length > 0) {
+    //             hasTags = true;
+    //             console.log(`  ${subDivision}:`);
+    //             swot[categoryName][subDivision].forEach(tag => console.log(`- ${tag}`));
+    //         }
+    //     }
+    //     if (!hasTags) {
+    //         console.log(`  No tags generated.`);
+    //     }
+    // }
 
     return {
         header_tags: {
             // Archetype logic needs to be updated to pick from sub-divisions
-            archetype: swot.work["Core Pillar"][0] || swot.work["Stable Foundation"][0] || 
-                       swot.strengths["Core Pillar"][0] || swot.strengths["Stable Foundation"][0] || "The Seeker",
+            archetype: (swot.work["Core Pillar"][0]?.name) || (swot.work["Stable Foundation"][0]?.name) || 
+                       (swot.strengths["Core Pillar"][0]?.name) || (swot.strengths["Stable Foundation"][0]?.name) || "The Seeker",
             current_life_phase_tag: phaseMap[lordFullName] || "Building Foundations"
         },
         swot_analysis: {

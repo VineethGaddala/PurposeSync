@@ -29,7 +29,7 @@ const ProfileModel = {
   },
 
   // Main Function: Update or Insert Profile
-  async upsertProfile({ userId, fullname, strength_tags, weakness_tags, work_tags, learning_tags, header_tags }) {
+  async upsertProfile({ userId, fullname, strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags }) {
     if (!userId) return null;
 
 
@@ -52,13 +52,14 @@ const ProfileModel = {
             strength_tags = $3,
             weakness_tags = $4,
             work_tags = $5,
-            learning_tags = $6,            
-            header_tags = $7,
+            learning_tags = $6,  
+            connection_tags = $7,          
+            header_tags = $8,
             updated_at = NOW()
           WHERE userid = $1
           RETURNING *
         `,
-        values: [userId, fullname, strength_tags, weakness_tags, work_tags, learning_tags, header_tags]
+        values: [userId, fullname, strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags]
       };
 
       const { rows } = await pool.query(updateQuery);

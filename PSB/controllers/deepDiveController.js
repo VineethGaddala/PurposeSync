@@ -10,7 +10,7 @@ require('dotenv').config();
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY2);
 const model = genAI.getGenerativeModel({ 
-    model: "gemini-2.5-flash", // Using the latest stable Flash model.
+    model: "gemini-3-flash-preview", 
     systemInstruction: SYSTEM_INSTRUCTION
 });
 
@@ -107,7 +107,7 @@ const askDeepDive = async (req, res) => {
             ashtakavarga: rawData.ashtakavarga, 
 
             // 3. Timing 
-            current_dasha: rawData.vimsottari.current_mahadasha, 
+            vimsottari: rawData.vimsottari, 
             transits: rawData.transits, 
             sade_sati: rawData.sade_sati,
 

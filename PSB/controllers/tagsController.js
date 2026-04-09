@@ -68,6 +68,7 @@ const regenerateTagsAndUpdateProfile = async (req, res) => {
             weakness_tags : swot.weaknesses_tags || [],
             learning_tags : swot.learning_tags || [],
             work_tags : swot.work_tags || [],
+            connection_tags : swot.connections_tags || [],
             header_tags : header_tags || {},
         });
 
