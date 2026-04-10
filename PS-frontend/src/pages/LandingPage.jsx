@@ -1,14 +1,26 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/LandingPage.css'; // Import the new stylesheet
+import { FiDownload } from 'react-icons/fi';
+import { usePWAInstall } from "../context/PWAInstallContext";
 
 const LandingPage = () => {
+  const { showInstallButton, handleInstallClick } = usePWAInstall();
   const navigate = useNavigate();
 
+  // useEffect(() => {
+  //   const token = localStorage.getItem('token');
+  //   if (token) {
+  //     navigate('/user/home');
+  //   }
+  // }, [navigate]);
+
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      navigate('/user/home');
+    const isPWAInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    if (isPWAInstalled) {
+      setTimeout(() => {
+        navigate('/auth/login');
+      }, 100);
     }
   }, [navigate]);
 
@@ -25,47 +37,38 @@ const LandingPage = () => {
   return (
     
     <div className="landing-page-wrapper ">
-      {/* --- NAVBAR --- */}
-      <nav className="navbar navbar-dark pt-4 pb-3 ">
-        <div className="container">
-          <div className="d-flex w-100 justify-content-between align-items-center">
-            {/* Left: Logo */}
-            <span
+    <header className="shadow-sm px-2  px-md-4 pb-1 font-sans" id="landing_header">
+      
+      <div
+        className="top-nav d-flex align-items-end justify-content-between flex-wrap mb-2"
+        style={{ height: '50px' }}
+      >
+        <span
           className=" "
           id="logo"
-          style={{ letterSpacing: "1px", fontWeight: 600}}
+          style={{ letterSpacing: "1px", fontWeight: 500}}
         >
           PurposeSync
         </span>
+        <div className="d-flex gap-2 mt-2 mt-md-0" >
 
-            {/* Center: Nav Links (Desktop) */}
-            <div className="d-none d-md-flex gap-4">
-              <button onClick={() => handleScroll('philosophy')} className="nav-link-landing">Theme</button>
-              <button onClick={() => handleScroll('features')} className="nav-link-landing">Features</button>              <button onClick={() => handleScroll('user-flow')} className="nav-link-landing">User Flow</button>
-
-            </div>
-
-            {/* Right: Auth Buttons */}
-            <div className="d-flex gap-3 align-items-center">
-              <button 
-                onClick={() => navigate('/auth/signup')}
-                className="d-none d-md-block btn btn-outline-secondary text-light rounded-pill px-4"
-              >
-                signup
-              </button>
-              <button 
-                onClick={() => navigate('/auth/login')}
-                className=" btn btn-primary shadow-sm btn-get-started"
-              >
-                Login 
-              </button>
-            </div>
-          </div>
+          {showInstallButton && (
+            <button
+              onClick={handleInstallClick}
+              className="btn rounded-circle d-flex align-items-center justify-content-center"
+              style={{ width: 40, height: 40, border: 'none', backgroundColor:'rgba(225,225,225, 0.1)' }}
+              title="Install App"
+            >
+              <FiDownload size={30} color="white" style={{ strokeWidth: '3px' }} />
+            </button>
+          )}
         </div>
-      </nav>
+      </div>
+
+    </header>
 
       {/* --- HERO SECTION --- */}
-      <header className="container text-center py-5 my-md-5">
+      <div  className="hero_section container text-center py-5 my-md-5">
        
         
         <h1 className="display-3 fw-bold mb-4 text-light pt-5">
@@ -91,42 +94,38 @@ const LandingPage = () => {
             onClick={() => document.getElementById('features').scrollIntoView({ behavior: 'smooth' })}
             className="btn btn-outline-secondary text-light rounded-pill px-4 py-2"
           >
-            How it works
+            Know more
           </button>
           <button 
-            onClick={() => navigate('/auth/signup')}
+            // onClick={() => navigate('/auth/signup')}
+            onClick={handleInstallClick}
             className="btn btn-primary shadow-sm btn-get-started"
           >
-            Get Started
+            Download  <FiDownload size={20} color="white" style={{ strokeWidth: '2px' }} />
+
           </button>
         </div>
-      </header>
+      </div >
 
       {/* --- PHILOSOPHY SECTION --- */}
       <section id="philosophy" className="py-5 philosophy-section">
         <div className="container my-5">
           <div className="row align-items-center g-5">
-            <div className="col-md-6">
+            <div className="col-md-6 mx-1">
               <h2 className="fw-bold mb-4 text-light">Theme of PurposeSync</h2>
-              {/* <p className="text-secondary fs-5">
-                Most apps try to tell you your future. We help you understand your nature.
-              </p> */}
               <p className=""
               style={{opacity:'60%'}}>
-                Every human carries meaningful potential, but most never activate it because they don't truly know themselves. This isn't a motivation problem. It's an awareness problem.
-                <br /> <br />
                 Every human is unique — with the potential for a great journey that can’t be copied.
                 
               <br /> <br />
                 And every great journey begins with self-discovery.
-                That’s what reveals the direction, role, and field you’re naturally built for.
-
-                PurposeSync guides you through this self-discovery process —
-                so you can align with your real path in life.
+                <br /> <br />
+                We guides you through this self-discovery process —
+                so you can align with your natural way of life & purpose.
               </p>
-              <div className="ps-3 border-start border-4 border-info fst-italic text-light mt-4">
-                "This explains why I am the way I am."
-              </div>
+              {/* <div className="ps-3 border-start border-4 border-info fst-italic text-light mt-4">
+                "It explains why I am the way I am."
+              </div> */}
             </div>
             
             <div className="col-md-6">
@@ -268,10 +267,12 @@ const LandingPage = () => {
         <div className='footer-section py-5'>
           <h3 className="fw-bold mb-4 pt-3">Curious for self-discovery?</h3>
           <button 
-            onClick={() => navigate('/auth/signup')}
-            className="btn btn-primary shadow-lg  btn-landing-primary"
+            // onClick={() => navigate('/auth/signup')}
+            onClick={handleInstallClick}
+            className="btn btn-primary shadow-sm btn-get-started"
           >
-            Start your Journey
+            Download Now <FiDownload size={20} color="white" style={{ strokeWidth: '2px' }} />
+
           </button>
 
         </div>

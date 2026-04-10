@@ -5,7 +5,7 @@
 
 :root {
   --slate-900: #0f172a;
-  --slate-800: #1e293b;
+  --slate-800: #1e293b; 
   --slate-700: #334155;
   --slate-200: #e2e8f0;
   --indigo-600: #4f46e5;
@@ -13,6 +13,10 @@
   --indigo-400: #818cf8;
   --cyan-400: #67e8f9;
   --slate-light: #f8f9fa;
+}
+
+#landing_header{
+  border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
 .landing-page-wrapper {
@@ -58,6 +62,10 @@
 }
 
 /* --- Hero Section --- */
+.hero_section {
+  background-color: #1E1E40;
+}
+
 .hero-text-gradient {
   background: -webkit-linear-gradient(45deg, var(--indigo-400), var(--cyan-400));
   -webkit-background-clip: text;

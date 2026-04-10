@@ -3,7 +3,7 @@
   "short_name": "PurposeSync",
   "description": "Connect with your real-self.",
   "start_url": "/",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#1E1E2E",
   "theme_color": "#1E1E2E",
   "orientation": "portrait",

@@ -71,12 +71,11 @@ export function PWAInstallProvider({ children }) {
   };
 
   // We should not show any install prompts on the public-facing landing page.
-  const isLandingPage = location.pathname === '/';
   const isLoginPage = location.pathname === '/auth/login';
   const isSignugPage = location.pathname === '/auth/signup';
 
   const value = {
-    showInstallButton: !!deferredPrompt && !isAppInstalled && !isLandingPage && !isLoginPage && !isSignugPage,
+    showInstallButton: !!deferredPrompt && !isAppInstalled  && !isLoginPage && !isSignugPage,
     showInstallPrompt, 
     isAppInstalled, // Make installation status available to consumers 
     handleInstallClick,
