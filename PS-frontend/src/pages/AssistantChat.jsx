@@ -8,6 +8,7 @@ import Robot from '../assets/icons/Robot.svg';
 import ProfileCompletion from '../components/ProfileCompletion';
 import FeedbackForm from '../components/FeedbackForm';
 import Header from '../components/Header';
+import { FaListUl } from 'react-icons/fa';
 
 
 // SVGs for icons to keep it self-contained
@@ -31,8 +32,10 @@ const ChatComponent = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [showInfoModal, setShowInfoModal] = useState(false);
   const [profileStatus, setProfileStatus] = useState(null); // New state for profile status
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState(null);
   const chatBodyRef = useRef(null);
-  const textareaRef = useRef(null);
+  const textareaRef = useRef(null);  const suggestionsRef = useRef(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const { userId } = useAuth();
 
@@ -117,6 +120,27 @@ const ChatComponent = () => {
       textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
     }
   }, [inputValue]);
+
+  // Effect to close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      // Check if the click is outside the suggestions window and not on the toggle button
+      if (
+        suggestionsRef.current &&
+        !suggestionsRef.current.contains(event.target) &&
+        !event.target.closest('.suggestion-toggle-button')
+      ) {
+        setShowSuggestions(false);
+        setSelectedCategory(null);
+      }
+    };
+
+    if (showSuggestions) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showSuggestions]);
 
   const handleRequestCredits = async () => {
     setIsRequestingCredits(true);
@@ -213,19 +237,69 @@ const ChatComponent = () => {
     }
   };
 
-  const suggestions = [
-    "Let's explore my Career",
-    "What is my interaction style?",
-    "What are my Strengths?",
-    "How my next future will look like?",
-  ];
+  const suggestions = {
+  "Career & Work": [
+    "What kind of career or job is best suited for me?",
+    "When will I see growth or a big break in my professional life?",
+    "Am I meant to work for someone else or start my own business?",
+    "How can I overcome the current stress I am facing at work?"
+  ],
+  "Personality & Traits": [
+    "What are my most dominant personality traits?",
+    "Why do I behave the way I do in social situations?",
+    "Tell me about my hidden talents that I haven't used yet.",
+    "Who am I at my core and what is my true nature?"
+  ],
+  "Strengths & Weaknesses": [
+    "What are my top 3 natural strengths I can rely on?",
+    "What are the biggest weaknesses I need to work on?",
+    "What are the secret opportunities I should be looking for?",
+    "What are the hidden threats that might hold me back?"
+  ],
+  "Love & Relationships": [
+    "Tell me about my love life and what to expect.",
+    "When will I see a meaningful love relationship in my life?",
+    "Am I currently in a relationship that is right for me?",
+    "What are my biggest strengths and hurdles in love?"
+  ],
+  "Money & Finance": [
+    "How is my financial future looking over the next few years?",
+    "What is my natural relationship with money and wealth?",
+    "When is a good time for me to make a big financial move?",
+    "Why do I struggle to save money even when I try?"
+  ],
+  "Brain & Learning": [
+    "What is my natural learning style and how do I process info?",
+    "Why do I find it hard to focus on certain types of tasks?",
+    "How can I improve my memory and mental clarity?",
+    "What is the best way for me to learn new, complex skills?"
+  ],
+  "Life Path & Future": [
+    "What does my immediate future look like right now?",
+    "Am I on the right track in life or do I need a major change?",
+    "What were the key lessons I was supposed to learn from my past?",
+    "What are the major life events coming my way this year?"
+  ]
+};
 
   const isDeepDiveDisabled = profileStatus === 'Basic';
 
   return (
     <>
+        <style>{`
+            .suggestion-item {
+                padding: 0.5rem 0.75rem;
+                cursor: pointer;
+                border-radius: 6px;
+                transition: background-color 0.2s;
+                color: #E0E0E0;
+            }
+            .suggestion-item:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+        `}</style>
         <Header hideTopNav={true} />
-        <div className="chat-container d-flex flex-column py-2 " style={{ height: 'calc(100vh )' }}>
+        <div className="chat-container d-flex flex-column py-2 " style={{ height: 'calc(100vh)' }}>
           <div 
             className="d-flex align-items-center justify-content-between gap-2 pb-1 pe-2 " 
           >
@@ -242,11 +316,21 @@ const ChatComponent = () => {
             
           
               <div className="d-flex justify-content-between align-items-center px-3 mt-1">
+                <button 
+                  className="btn btn-sm btn-outline-secondary rounded-circle d-flex justify-content-center align-items-center mb-1 me-3 me-3" 
+                  onClick={() => setShowInfoModal(true)}
+                  style={{ width: '24px', height: '24px', padding: 0, fontSize: '0.8rem' }}
+                  aria-label="About trait colors"
+                >
+                  ?
+                </button>
+
                 {remainingCredits !== null  && (
-                  <div className="text-white-50 small me-3 pb-1">
+                  <div className="text-white-50 small  pb-1">
                     credits: <span className="text-white"> 💎{remainingCredits} </span>
                   </div>
                 )}
+
 
                 {/* <button 
                   className="btn btn-sm btn-outline-secondary rounded-pill px-3" 
@@ -321,22 +405,62 @@ const ChatComponent = () => {
             
             
             {/* Chat Footer */}
-            <footer className="chat-footer p-1 px-3">
+            <footer className="chat-footer p-1 px-2 pb-3 position-relative">
                 
-                {/* <div className="d-flex gap-2 mb-3 overflow-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-                  {suggestions.map((suggestion, index) => (
-                    <button
-                      key={index}
-                      className="btn btn-sm btn-outline-secondary rounded-pill text-nowrap"
-                      onClick={() => setInputValue(suggestion)}
-                      type="button"
-                      disabled={isDeepDiveDisabled} // Disable suggestions if profile is Basic
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div> */}
+                {showSuggestions && (
+                  <div ref={suggestionsRef} className="suggestions-window p-3 rounded" style={{
+                      position: 'absolute',
+                      bottom: '100%',
+                      left: '1rem',
+                      right: '1rem',
+                      marginBottom: '0.5rem',
+                      backgroundColor: '#1E1E2E',
+                      border: '1px solid #3a3a5a',
+                      maxHeight: '40vh',
+                      overflowY: 'auto',
+                      zIndex: 10
+                  }}>
+                      {!selectedCategory ? (
+                          // Category View
+                          <div>
+                              <h6 className="text-white-50 mb-3">Choose a category</h6>
+                              <ul className="list-unstyled m-0">
+                                  {Object.keys(suggestions).map(category => (
+                                      <li key={category} className="suggestion-item" onClick={() => setSelectedCategory(category)}>
+                                          {category}
+                                      </li>
+                                  ))}
+                              </ul>
+                          </div>
+                      ) : (
+                          // Question View
+                          <div>
+                              <div className="d-flex align-items-center mb-3">
+                                  <button className="btn btn-link text-white-50 p-0 me-2" onClick={() => setSelectedCategory(null)} style={{textDecoration: 'none'}}>
+                                      &larr; Back
+                                  </button>
+                                  <h6 className="text-white m-0">{selectedCategory}</h6>
+                              </div>
+                              <ul className="list-unstyled m-0">
+                                  {suggestions[selectedCategory].map((question, index) => (
+                                      <li key={index} className="suggestion-item" onClick={() => {
+                                          setInputValue(question);
+                                          setShowSuggestions(false);
+                                          setSelectedCategory(null);
+                                      }}>
+                                          {question}
+                                      </li>
+                                  ))}
+                              </ul>
+                          </div>
+                      )}
+                  </div>
+                )}
+                
                 <form onSubmit={handleSendMessage} className="input-group align-items-end pt-2">
+                  <div className='suggestion-toggle-button d-flex justify-content-center align-items-center' style={{width:'48px', height:'48px', backgroundColor: 'rgba(155, 140, 247, 0.1)', borderRadius: '10px 0px 0px 10px', cursor: 'pointer'}} onClick={() => { setShowSuggestions(prev => !prev); setSelectedCategory(null); }}>
+                      <FaListUl />
+                  </div>
                 <textarea
                     ref={textareaRef}
                     className="form-control"
@@ -344,18 +468,18 @@ const ChatComponent = () => {
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     rows={1}
-                    style={{ resize: 'none', overflow: 'hidden', minHeight: '40px', maxHeight: '150px' }} // Disable textarea if profile is Basic or AI is typing
+                    style={{ resize: 'none', overflowY: 'auto', minHeight: '40px', maxHeight: '350px' }} // Disable textarea if profile is Basic or AI is typing
                     disabled={isDeepDiveDisabled || isTyping || isLimitReached}
                 />
                 <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled }>
                     <SendIcon />
                 </button>
                 </form>
-                <div className="d-flex justify-content-center align-items-center gap-1 mt-2" onClick={() => setShowInfoModal(true)}>
+                {/* <div className="d-flex justify-content-center align-items-center gap-1 mt-2" onClick={() => setShowInfoModal(true)}>
                   <p className="small text-white-50 mb-0">
-                    {/* Purpose Ai can make mistakes. click here! */}
+                    Purpose Ai can make mistakes. click here!
                   </p>
-                </div>
+                </div> */}
             </footer>
             
             {/* Used for extra spacing at the bottom on mobile so that the nav bar doesn't cover content */}

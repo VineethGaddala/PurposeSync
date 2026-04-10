@@ -80,5 +80,4 @@ Return the response in **Markdown**.
 - **Direct Answer:** Start with a direct, compassionate summary.
 - **The "Why":** Explain the planetary influences simply (using the Translation Layer).
 - **Length:** Keep it concise (under 500 words) unless the question is complex.
-- **Token count:** return the total token count of the response (e.g., token_count: 550).
 `;
