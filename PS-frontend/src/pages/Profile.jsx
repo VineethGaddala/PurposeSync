@@ -9,6 +9,7 @@ import { useAuth } from '../components/useAuth';
 import DefaultAvatar from '../assets/icons/avatar_3.svg';
 import { useNotifications } from '../context/NotificationsContext';
 import NotificationHelpModal from '../components/NotificationHelpModal';
+import { FaEdit, FaCog, FaUserCog } from 'react-icons/fa';
 
 const ProfileSkeleton = () => (
   <div className="min-vh-90 text-white">
@@ -505,6 +506,14 @@ export default function App() {
                   </section>
                 )}
               </main>
+
+              {/* Used for extra spacing at the bottom on mobile so that the nav bar doesn't cover content */}
+              <div 
+              className='d-flex d-md-none'
+              style={{paddingTop: '50px'}}
+              >
+              </div>
+
             </div>
           </div>
 
@@ -682,7 +691,7 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
 
   return (
     <div className="row justify-content-center align-items-center" id='user_details'>
-      <div className="col-12 text-start my-1 mb-3" id=' '>
+      {/* <div className="col-12 text-start my-1 mb-3" id=' '>
         <div className='d-flex justify-content-between align-items-center '>
           <p id='user-username' className='p-0 m-0'></p>
           {isOwner && (
@@ -694,8 +703,8 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
             </div>
           )}
         </div>
-      </div>
-      <div className='col-12 d-flex justify-content-center align-items-center row my-0'>
+      </div> */}
+      <div className='col-12 d-flex justify-content-center align-items-center row mt-3'>
         <div className='col-4 p-0 '>
           <div >
             <img
@@ -757,13 +766,23 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
         </p>
       </div>
       {isOwner ? (
-        <button 
-          className="mt-2 fw-semibold shadow-sm" 
-          id='user_details-btn'
-          onClick={onEdit}
-        >
-          Edit Profile
-        </button>
+        <div className='d-flex align-items-center justify-content-center gap-2 m-0 p-0'>
+          <button 
+            className=" fw-semibold shadow-sm" 
+            id='user_details-btn'
+            onClick={onEdit}
+          >
+            Update
+          </button>
+
+          <button 
+          className='btn'
+            onClick={onMenuClick} 
+            style={{ cursor: 'pointer', fontSize: '1.2rem', padding: '0 0.5rem', backgroundColor: 'transparent', border: '1px solid #7f6edc', width: '30%', height: '40px'}}
+          >
+            <FaUserCog />
+          </button>
+        </div>
       ) : userProfile.connection_status === 'accepted' ? (
         <div className='d-flex align-items-center justify-content-center gap-2 m-0 p-0'>
           {/* <button className="mt-2 fw-semibold shadow-sm" id='user_details-btn' onClick={() => navigate(`/user/chat/${userProfile.id}`)}  >
@@ -790,33 +809,33 @@ const TraitItem = ({ name, category }) => {
   let traitStyle = {};
 
   switch (category) {
-    case 'Core Pillar':
-      traitStyle = {
-        borderColor: 'rgba(234, 88, 12, 0.7)', // orange-600 with opacity
-        color: 'rgba(251, 146, 60, 1)', // orange-400
-        backgroundColor: 'rgba(255, 247, 237, 0.1)', // orange-50 with opacity
-        borderWidth: '1px',
-        borderStyle: 'solid'
-      };
-      break;
-    case 'Blind Spot':
-      traitStyle = {
-        borderColor: 'rgba(220, 53, 69, 0.7)', // red-600 with opacity
-        color: 'rgba(248, 113, 113, 1)', // red-400
-        backgroundColor: 'rgba(255, 237, 237, 0.1)', // red-50 with opacity
-        borderWidth: '1px',
-        borderStyle: 'solid'
-      };
-      break;
-    case 'Shadow Power':
-      traitStyle = {
-        borderColor: 'rgba(155, 140, 247, 0.7)', // purple-500 with opacity
-        color: 'rgba(192, 182, 255, 1)', // purple-300
-        backgroundColor: 'rgba(245, 243, 255, 0.1)', // purple-50 with opacity
-        borderWidth: '1px',
-        borderStyle: 'solid'
-      };
-      break;
+    // case 'Core Pillar':
+    //   traitStyle = {
+    //     borderColor: 'rgba(253, 147, 90, 0.7)', // orange-600 with opacity
+    //     color: 'rgba(251, 146, 60, 1)', // orange-400
+    //     backgroundColor: 'rgba(255, 247, 237, 0.1)', // orange-50 with opacity
+    //     borderWidth: '1px',
+    //     borderStyle: 'solid'
+    //   };
+    //   break;
+    // case 'Blind Spot':
+    //   traitStyle = {
+    //     borderColor: 'rgba(220, 53, 69, 0.7)', // red-600 with opacity
+    //     color: 'rgba(248, 113, 113, 1)', // red-400
+    //     backgroundColor: 'rgba(255, 237, 237, 0.1)', // red-50 with opacity
+    //     borderWidth: '1px',
+    //     borderStyle: 'solid'
+    //   };
+    //   break;
+    // case 'Shadow Power':
+    //   traitStyle = {
+    //     borderColor: 'rgba(155, 140, 247, 0.7)', // purple-500 with opacity
+    //     color: 'rgba(192, 182, 255, 1)', // purple-300
+    //     backgroundColor: 'rgba(245, 243, 255, 0.1)', // purple-50 with opacity
+    //     borderWidth: '1px',
+    //     borderStyle: 'solid'
+    //   };
+    //   break;
     default:
       traitStyle = {}; // Default style for other categories
   }

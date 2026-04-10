@@ -6,7 +6,7 @@ const TabbingComponent = () => {
     const [activeTab, setActiveTab] = useState('astrology');
     return (
         <>
-            <div className="app-container">
+            <div className="app-container mt-4">
                
                 {/* This is the tab navigation bar */}
                 <div className="tab_container ">
@@ -33,8 +33,8 @@ const TabbingComponent = () => {
                             )}
 
                             {activeTab === 'psychology' && (
-                                <div className="card_body mt-4 mx-3 py-4">
-                                    <h5 className='card_heading'>Psychology Theme</h5>
+                                <div className="card_body mt-4 mx-3 py-3">
+                                    <p className='card_heading text-start'>Psychology Theme</p>
                                     <p className='card_text py-4'>Coming Soon!</p>
                                 </div>
                             )}

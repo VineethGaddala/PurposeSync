@@ -14,7 +14,7 @@
   font-weight: bold;
   /* letter-spacing: 1px; */
   height: 44px;
-  width: 95%;
+  min-width: 68%;
   background: linear-gradient(90deg, #9b8cf7 0%, #7f6edc 100%);
   color: #fff;
   border: none;

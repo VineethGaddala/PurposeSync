@@ -4,6 +4,7 @@ import '../styles/NotificationsPage.css';
 import api from '../api';
 import DefaultAvatar from '../assets/icons/avatar_3.svg';
 import { useNotifications } from '../context/NotificationsContext';
+import Header from '../components/Header';
 
 // Helper to format time since a date
 const timeSince = (date) => {
@@ -85,9 +86,11 @@ export default function NotificationsPage() {
 
   return (
     <div className="notifications-container-wrapper min-vh-100">
+
+      <Header hideTopNav={true} />
       
       {/* --- Header --- */}
-      <div className="header-nav px-4 pt-4 pb-3">
+      <div className="header-nav px-2 pt-4 pb-3">
         <div 
           className="d-flex align-items-center gap-2 back-button-area" 
           onClick={() => navigate(-1)} 
@@ -192,6 +195,13 @@ export default function NotificationsPage() {
           {pendingRequests.length === 0 && pastRequests.length === 0 && (
             <p className="text-center text-muted mt-5">No notifications</p>
           )}
+
+          {/* Used for extra spacing at the bottom on mobile so that the nav bar doesn't cover content */}
+            <div 
+            className='d-flex d-md-none'
+            style={{paddingTop: '50px'}}
+            >
+            </div>
         </>
       )}
     </div>

@@ -1,10 +1,6 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
-console.log("PORT:", process.env.PORT);
-console.log("DB_HOST:", process.env.DB_HOST);
-console.log("NODE_ENV:", process.env.NODE_ENV);
-// console.log(process.env);
 
 const db = require("./utilities/db");
 const authRoutes = require("./routes/authRoute");

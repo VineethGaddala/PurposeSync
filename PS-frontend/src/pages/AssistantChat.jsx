@@ -7,6 +7,7 @@ import api from '../api';
 import Robot from '../assets/icons/Robot.svg';
 import ProfileCompletion from '../components/ProfileCompletion';
 import FeedbackForm from '../components/FeedbackForm';
+import Header from '../components/Header';
 
 
 // SVGs for icons to keep it self-contained
@@ -223,12 +224,12 @@ const ChatComponent = () => {
 
   return (
     <>
-        {/* <Header /> */}
+        <Header hideTopNav={true} />
         <div className="chat-container d-flex flex-column py-2 " style={{ height: 'calc(100vh )' }}>
           <div 
             className="d-flex align-items-center justify-content-between gap-2 pb-1 pe-2 " 
           >
-            <div className="d-flex align-items-center gap-2"
+            <div className="d-flex align-items-center gap-2 ms-1"
               onClick={() => navigate(-1)} 
               style={{ cursor: 'pointer' }}
             >
@@ -242,18 +243,18 @@ const ChatComponent = () => {
           
               <div className="d-flex justify-content-between align-items-center px-3 mt-1">
                 {remainingCredits !== null  && (
-                  <div className="text-white-50 small me-3">
+                  <div className="text-white-50 small me-3 pb-1">
                     credits: <span className="text-white"> 💎{remainingCredits} </span>
                   </div>
                 )}
 
-                <button 
+                {/* <button 
                   className="btn btn-sm btn-outline-secondary rounded-pill px-3" 
                   style={{ fontSize: '0.75rem' }}
                   onClick={() => setShowFeedback(true)}
                 >
                   Feedback
-                </button>
+                </button> */}
               </div>
 
               {showFeedback && (
@@ -322,7 +323,7 @@ const ChatComponent = () => {
             {/* Chat Footer */}
             <footer className="chat-footer p-1 px-3">
                 
-                <div className="d-flex gap-2 mb-3 overflow-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                {/* <div className="d-flex gap-2 mb-3 overflow-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
                   {suggestions.map((suggestion, index) => (
                     <button
                       key={index}
@@ -334,8 +335,8 @@ const ChatComponent = () => {
                       {suggestion}
                     </button>
                   ))}
-                </div>
-                <form onSubmit={handleSendMessage} className="input-group align-items-end ">
+                </div> */}
+                <form onSubmit={handleSendMessage} className="input-group align-items-end pt-2">
                 <textarea
                     ref={textareaRef}
                     className="form-control"
@@ -352,10 +353,18 @@ const ChatComponent = () => {
                 </form>
                 <div className="d-flex justify-content-center align-items-center gap-1 mt-2" onClick={() => setShowInfoModal(true)}>
                   <p className="small text-white-50 mb-0">
-                    Purpose Ai can make mistakes. click here!
+                    {/* Purpose Ai can make mistakes. click here! */}
                   </p>
                 </div>
             </footer>
+            
+            {/* Used for extra spacing at the bottom on mobile so that the nav bar doesn't cover content */}
+            <div 
+            className='d-flex d-md-none'
+            style={{paddingTop: '50px'}}
+            >
+            </div>
+            
             </>
             )}
     </div>

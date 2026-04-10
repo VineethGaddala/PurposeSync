@@ -73,7 +73,7 @@ function Home() {
       
       <ProfileCompletion progress={profileProgress} />
 
-      <div className="d-flex justify-content-between align-items-center px-3 mt-3">
+      {/* <div className="d-flex justify-content-between align-items-center px-3 mt-3">
         <h5 className="m-0 fw-bold" style={{ color: '#e0e0e0' }}>Story Mode</h5>
         <button 
           className="btn btn-sm btn-outline-secondary rounded-pill px-3" 
@@ -82,7 +82,7 @@ function Home() {
         >
           Feedback
         </button>
-      </div>
+      </div> */}
 
       {/* <CardList /> */}
       <TabbingComponent />
@@ -94,7 +94,14 @@ function Home() {
             onClose={() => setShowFeedback(false)} 
           />
         </div>
+        
       )}
+      {/* Used for extra spacing at the bottom on mobile so that the nav bar doesn't cover content */}
+            <div 
+            className='d-flex d-md-none'
+            style={{paddingTop: '50px'}}
+            >
+            </div>
     </>
   )
 }

@@ -64,3 +64,74 @@ img{
         font-size: 16px;
     }
 }
+
+.mobile-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background-color: #1E1E40;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px 0;
+  justify-content: space-around;
+}
+
+.mobile-bottom-nav .mobile-nav-link {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  padding: 8px 0;
+}
+
+.mobile-bottom-nav .mobile-nav-link.active,
+.mobile-bottom-nav .mobile-nav-link:hover {
+  color: rgb(255, 255, 255);
+}
+
+.mobile-bottom-nav .mobile-nav-link .nav-icon {
+  color: rgba(255, 255, 255, 0.5);  /* or any bright color you want */
+}
+
+
+.mobile-bottom-nav .mobile-nav-link.active .nav-icon {
+  color: white;  /* or any bright color you want */
+}
+
+.mobile-bottom-nav .nav-icon {
+  font-size: 20px;
+}
+
+.mobile-bottom-nav .mobile-nav-link.active .nav-icon {
+  color: white;  /* or any bright color you want */
+}
+
+/* Optional: Add a subtle background highlight for active */
+.mobile-bottom-nav .mobile-nav-link.active {
+  background-color: rgba(125, 125, 125, 0.1);
+  border-radius: 8px;
+
+}
+
+/* Make inactive icons slightly dimmer */
+.mobile-bottom-nav .mobile-nav-link .nav-icon {
+  color: rgba(255, 255, 255, 0.1);
+  transition: color 0.2s ease;
+}
+
+/* Hover effect */
+.mobile-bottom-nav .mobile-nav-link:hover .nav-icon {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+@media (min-width: 768px) {
+  .mobile-bottom-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .desktop-nav {
+    display: none !important;
+  }
+}

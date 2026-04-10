@@ -116,7 +116,8 @@ Analyze the **Upcoming** timeline data for the next 5 years based on the 'presen
     "current_chapter": "Narrative paragraph synthesizing the current Dasha + Transits + Ashtakavarga score impact.",
     "career_purpose": "Narrative paragraph on their ideal work, soul mission, and career stamina ( analyzing using D1 10th House, D9 10th House, and Bhava shifts).",
     "future_chapter": "Narrative paragraph forecasting the themes of the next 5 years.",
-    "operational_style": "Narrative paragraph explaining their Learning Style and Working Style."
+    "operational_style": "Narrative paragraph explaining their Learning Style and Working Style.",
+    "communication_style": "Narrative paragraph explaining their communication style and social interaction style based on Mercury and the 3rd/11th house."
   },
   "swot_analysis": {
     "strengths": [
@@ -134,4 +135,7 @@ Analyze the **Upcoming** timeline data for the next 5 years based on the 'presen
       "Weakness 4 with brief reason"
     ]
 }
+}
+
+#critical: each section in the "story_mode" object should be atleast of 200 words. 
 `;

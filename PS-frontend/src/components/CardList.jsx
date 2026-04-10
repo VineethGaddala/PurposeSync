@@ -123,6 +123,10 @@ export default function CardList() {
       text: storyData?.operational_style || "Complete basic profile to get personalised insights."
     },
     {
+      title: "Communication Style",
+      text: storyData?.communication_style || "Complete basic profile to get personalised insights."
+    },
+    {
       title: "Strengths & Weakness",
       text: (storyData?.swot_analysis) ? (
         <div>
@@ -157,14 +161,14 @@ export default function CardList() {
       text: storyData?.career_purpose || "Complete basic profile to get personalised insights."
     },
     
-    {
-      title: "Present Experience",
-      text: storyData?.current_chapter || "Complete basic profile to get personalised insights."
-    },
   ];
 
   const bonusCards = [
     
+    {
+      title: "Present Experience",
+      text: storyData?.current_chapter || "Complete basic profile to get personalised insights."
+    },
     {
       title: "What is Next?",
       text: storyData?.future_chapter || "Complete basic profile to get personalised insights."
@@ -193,9 +197,9 @@ export default function CardList() {
           ))}
 
           {!showBonus && (
-            <div className="text-center mt-3">
+            <div className="text-center mt-3" >
               <button className=" rounded-pill px-4" onClick={() => setShowBonus(true)} id="bonus-button">
-                Bonus insights
+                More...
               </button>
             </div>
           )}

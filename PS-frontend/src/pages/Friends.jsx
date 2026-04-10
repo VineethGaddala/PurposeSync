@@ -236,6 +236,12 @@ export default function FriendsPage() {
           ))}
         </div>
       </div> */}
+      {/* Used for extra spacing at the bottom on mobile so that the nav bar doesn't cover content */}
+            <div 
+            className='d-flex d-md-none'
+            style={{paddingTop: '50px'}}
+            >
+            </div>
 
     </div>
       )}
