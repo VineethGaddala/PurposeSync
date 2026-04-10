@@ -28,9 +28,16 @@ export function PWAInstallProvider({ children }) {
     const appInstalledHandler = () => {
       setIsAppInstalled(true);
       setDeferredPrompt(null);
+      localStorage.setItem('purposeSyncPWAInstalled', 'true');
     };
 
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+    const wasPreviouslyInstalled = localStorage.getItem('purposeSyncPWAInstalled') === 'true';
+    if (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.navigator.standalone || window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.navigator.fullscreen ||
+      wasPreviouslyInstalled
+    ) {
       setIsAppInstalled(true);
     }
 

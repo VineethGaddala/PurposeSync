@@ -2,7 +2,7 @@
   "name": "PurposeSync",
   "short_name": "PurposeSync",
   "description": "Connect with your real-self.",
-  "start_url": "/",
+  "start_url": "/user/Home",
   "display": "fullscreen",
   "background_color": "#1E1E2E",
   "theme_color": "#1E1E2E",

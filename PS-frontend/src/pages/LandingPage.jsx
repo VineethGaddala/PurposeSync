@@ -5,7 +5,7 @@ import { FiDownload } from 'react-icons/fi';
 import { usePWAInstall } from "../context/PWAInstallContext";
 
 const LandingPage = () => {
-  const { showInstallButton, handleInstallClick } = usePWAInstall();
+  const { showInstallButton, handleInstallClick, isAppInstalled } = usePWAInstall();
   const navigate = useNavigate();
 
   // useEffect(() => {
@@ -16,11 +16,17 @@ const LandingPage = () => {
   // }, [navigate]);
 
   useEffect(() => {
-    const isPWAInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-    if (isPWAInstalled) {
-      setTimeout(() => {
-        navigate('/auth/login');
+    const isPWAActive = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.fullscreen;
+    if (isPWAActive) {
+      const timer = setTimeout(() => {
+        const token = localStorage.getItem('token');
+        if (token) {
+          navigate('/user/home');
+        } else {
+          navigate('/auth/login');
+        }
       }, 100);
+      return () => clearTimeout(timer);
     }
   }, [navigate]);
 
@@ -51,8 +57,15 @@ const LandingPage = () => {
           PurposeSync
         </span>
         <div className="d-flex gap-2 mt-2 mt-md-0" >
-
-          {showInstallButton && (
+          {isAppInstalled ? (
+            <button
+              onClick={() => navigate('/auth/login')}
+              className="btn btn-sm btn-outline-light rounded-pill"
+              style={{ minWidth: 90 }}
+            >
+              Login
+            </button>
+          ) : showInstallButton ? (
             <button
               onClick={handleInstallClick}
               className="btn rounded-circle d-flex align-items-center justify-content-center"
@@ -61,7 +74,7 @@ const LandingPage = () => {
             >
               <FiDownload size={30} color="white" style={{ strokeWidth: '3px' }} />
             </button>
-          )}
+          ) : null}
         </div>
       </div>
 
