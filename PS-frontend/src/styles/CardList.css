@@ -44,6 +44,18 @@
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
 }
 
+#bonus-button {
+  background: rgba(139, 128, 199, 0.15);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
 .crd-bdy p{
     font-family: Nunito, sans-serif;
     font-size: 16px;
@@ -61,19 +73,6 @@
     font-size: 16px;
     color: white;
     opacity: 90%;
-}
-
-#bonus-button {
-  /* background-color: #8b80c7; Lighter purple for the active tab */
-  /* background-color: #007BFF; */
-  border: 1px solid #8b80c7;
-  /* border-color: #8b80c7; */
-  color: #8b80c7;
-  padding: 6px 50px;
-  border-radius: 25px;
-  font-weight: 500;
-  font-family: "Poppins", sans-serif; /* A modern, clean font */
-  /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); */
 }
 
 

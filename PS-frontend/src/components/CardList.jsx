@@ -198,7 +198,7 @@ export default function CardList() {
 
           {!showBonus && (
             <div className="text-center mt-3" >
-              <button className=" rounded-pill px-4" onClick={() => setShowBonus(true)} id="bonus-button">
+              <button className=" rounded-pill px-4 py-1" onClick={() => setShowBonus(true)} id="bonus-button">
                 More...
               </button>
             </div>

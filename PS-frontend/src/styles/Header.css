@@ -9,7 +9,7 @@ img{
 }
 
 #header .btn {
-    background-color: rgb(255, 255, 255, 0.2);
+    background-color: rgb(255, 255, 255, 0.05);
     color: white;
 }
 
@@ -89,40 +89,16 @@ img{
   color: rgb(255, 255, 255);
 }
 
-.mobile-bottom-nav .mobile-nav-link .nav-icon {
-  color: rgba(255, 255, 255, 0.5);  /* or any bright color you want */
-}
-
-
-.mobile-bottom-nav .mobile-nav-link.active .nav-icon {
-  color: white;  /* or any bright color you want */
-}
-
 .mobile-bottom-nav .nav-icon {
   font-size: 20px;
 }
 
-.mobile-bottom-nav .mobile-nav-link.active .nav-icon {
-  color: white;  /* or any bright color you want */
-}
-
 /* Optional: Add a subtle background highlight for active */
 .mobile-bottom-nav .mobile-nav-link.active {
-  background-color: rgba(125, 125, 125, 0.1);
+  background-color: rgba(125, 125, 125, 0.15);
   border-radius: 8px;
-
 }
 
-/* Make inactive icons slightly dimmer */
-.mobile-bottom-nav .mobile-nav-link .nav-icon {
-  color: rgba(255, 255, 255, 0.1);
-  transition: color 0.2s ease;
-}
-
-/* Hover effect */
-.mobile-bottom-nav .mobile-nav-link:hover .nav-icon {
-  color: rgba(255, 255, 255, 0.9);
-}
 
 @media (min-width: 768px) {
   .mobile-bottom-nav {

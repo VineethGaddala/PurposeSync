@@ -81,6 +81,7 @@ export default function App() {
   const [isSaving, setIsSaving] = useState(false);
   const [isUsernameLocked, setIsUsernameLocked] = useState(false);
   const [usernameAvailableDate, setUsernameAvailableDate] = useState(null);
+  const [showTagInfoModal, setShowTagInfoModal] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [showNotificationHelp, setShowNotificationHelp] = useState(false);
   const [avatarFile, setAvatarFile] = useState(null);
@@ -359,7 +360,7 @@ export default function App() {
     const priorityOrder = {
       'Core Pillar': 1,
       'Stable Foundation': 2,
-      'Shadow Power': 3,
+      'Stable Foundation': 3,
       'Blind Spot': 4,
     };
 
@@ -389,7 +390,7 @@ export default function App() {
       traits: processAndSortTags(tags.learning_tags)
     },
     {
-      category: 'Connections',
+      category: 'Connection Style',
       traits: processAndSortTags(tags.connection_tags)
     },
     ...(userProfile && currentUserId && String(userProfile.id) === String(currentUserId) ? [{
@@ -453,21 +454,31 @@ export default function App() {
                   />
                 )}
 
-                <div className="mt-4 mb-3 pt-3 d-flex gap-4" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                  <h3 
-                    className={`fs-4 mb-0 pb-2 ${activeTab === 'traits' ? 'text-white' : 'text-white-50'}`} 
-                    onClick={() => setActiveTab('traits')}
-                    style={{ fontFamily: 'Poppins, sans-serif', fontWeight: '600', cursor: 'pointer', borderBottom: activeTab === 'traits' ? '3px solid #9b8cf7' : '3px solid transparent' }}
+                <div className="mt-4 mb-3 pt-3 d-flex justify-content-between align-items-center" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+                  <div className="d-flex gap-4">
+                    <h3 
+                      className={`fs-4 mb-0 pb-2 ${activeTab === 'traits' ? 'text-white' : 'text-white-50'}`} 
+                      onClick={() => setActiveTab('traits')}
+                      style={{ fontFamily: 'Poppins, sans-serif', fontWeight: '600', cursor: 'pointer', borderBottom: activeTab === 'traits' ? '3px solid #9b8cf7' : '3px solid transparent' }}
+                    >
+                      Traits
+                    </h3>
+                    <h3 
+                      className={`fs-4 mb-0 pb-2 ${activeTab === 'posts' ? 'text-white' : 'text-white-50'}`} 
+                      onClick={() => setActiveTab('posts')}
+                      style={{ fontFamily: 'Poppins, sans-serif', fontWeight: '600', cursor: 'pointer', borderBottom: activeTab === 'posts' ? '3px solid #9b8cf7' : '3px solid transparent' }}
+                    >
+                      Posts
+                    </h3>
+                  </div>
+                  <button 
+                    className="btn btn-sm btn-outline-secondary rounded-circle d-flex justify-content-center align-items-center" 
+                    onClick={() => setShowTagInfoModal(true)}
+                    style={{ width: '24px', height: '24px', padding: 0, fontSize: '0.8rem' }}
+                    aria-label="About trait colors"
                   >
-                    Traits
-                  </h3>
-                  <h3 
-                    className={`fs-4 mb-0 pb-2 ${activeTab === 'posts' ? 'text-white' : 'text-white-50'}`} 
-                    onClick={() => setActiveTab('posts')}
-                    style={{ fontFamily: 'Poppins, sans-serif', fontWeight: '600', cursor: 'pointer', borderBottom: activeTab === 'posts' ? '3px solid #9b8cf7' : '3px solid transparent' }}
-                  >
-                    Posts
-                  </h3>
+                    ?
+                  </button>
                 </div>
 
                 {activeTab === 'traits' ? (
@@ -678,6 +689,42 @@ export default function App() {
           />
         </>
       )}
+
+      {/* --- TAG INFO MODAL --- */}
+      {/* {showTagInfoModal && (
+        <div className="modal fade show d-block mx-0 px-0" style={{ backgroundColor: 'rgba(0,0,0,0.8)', width:'100%' }}>
+          <div className="modal-dialog m-0 px-1" style={{ position: 'fixed', bottom: 0, left:0, right: 0, width: '100%', }}>
+            <div className="modal-content" style={{ backgroundColor: '#1E1E2E', color: 'white', border: '1px solid #3a3a5a', borderRadius:'12px' }}>
+              <div className="modal-header border-bottom-0">
+                <h5 className="modal-title">Trait Colors</h5>
+                <button type="button" className="btn-close btn-close-white" onClick={() => setShowTagInfoModal(false)}></button>
+              </div>
+              <div className="modal-body">
+                <p>The colors of the traits indicate their nature:</p>
+                <ul className="list-unstyled">
+                  <li className="d-flex align-items-center mb-2">
+                    <div style={{ minWidth: '15px', height: '15px', backgroundColor: 'rgba(192, 182, 255, 1)', borderRadius: '50px', marginRight: '10px' }}></div>
+                    <span><strong> Core Pillar:</strong> Your primary strengths.</span>
+                  </li>
+                  <li className="d-flex align-items-center mb-2">
+                    <div style={{ minWidth: '15px', height: '15px', backgroundColor: 'rgba(225, 225, 225, 1)', borderRadius: '50px', marginRight: '10px' }}></div>
+                    <span><strong>Stable Energies:</strong> Consistent traits in work, learning, and connections.</span>
+                  </li>
+                  
+                  <li className="d-flex align-items-center mb-2">
+                    <div  style={{ minWidth: '15px', height: '15px', backgroundColor: 'rgba(140, 211, 247,  1)', borderRadius: '50px', marginRight: '10px' }}></div>
+                    <span><strong>Shadow Traits:</strong> power which creates a crisis/friction for you.</span>
+                  </li>
+                  <li className="d-flex align-items-center">
+                    <div style={{ minWidth: '15px', height: '15px', backgroundColor: 'rgba(248, 113, 113, 1)', borderRadius: '50px', marginRight: '10px' }}></div>
+                    <span><strong>Blind Spot:</strong> Areas for awareness and growth.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      )} */}
     </>
   );
 }
@@ -691,19 +738,6 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
 
   return (
     <div className="row justify-content-center align-items-center" id='user_details'>
-      {/* <div className="col-12 text-start my-1 mb-3" id=' '>
-        <div className='d-flex justify-content-between align-items-center '>
-          <p id='user-username' className='p-0 m-0'></p>
-          {isOwner && (
-            <div 
-              onClick={onMenuClick} 
-              style={{ cursor: 'pointer', fontSize: '1.5rem', padding: '0 0.5rem' }}
-            >
-              ☰
-            </div>
-          )}
-        </div>
-      </div> */}
       <div className='col-12 d-flex justify-content-center align-items-center row mt-3'>
         <div className='col-4 p-0 '>
           <div >
@@ -766,10 +800,10 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
         </p>
       </div>
       {isOwner ? (
-        <div className='d-flex align-items-center justify-content-center gap-2 m-0 p-0'>
+        <div className='d-flex align-items-center justify-content-center gap-2 m-0 mt-3 p-0'>
           <button 
-            className=" fw-semibold shadow-sm" 
-            id='user_details-btn'
+            className="user_details-btn fw-semibold shadow-sm" 
+            id=''
             onClick={onEdit}
           >
             Update
@@ -785,19 +819,16 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
         </div>
       ) : userProfile.connection_status === 'accepted' ? (
         <div className='d-flex align-items-center justify-content-center gap-2 m-0 p-0'>
-          {/* <button className="mt-2 fw-semibold shadow-sm" id='user_details-btn' onClick={() => navigate(`/user/chat/${userProfile.id}`)}  >
-            Know more.(story mode / deep dive) Push
-          </button> */}
-          <button className="mt-2 fw-semibold shadow-sm" id='user_details-btn' onClick={() => navigate(`/user/chat/${userProfile.id}`)}  >
+          <button className="user_details-btn mt-2 fw-semibold shadow-sm" style={{width: '98%'}} onClick={() => navigate(`/user/chat/${userProfile.id}`)}  >
             Chat
           </button>
         </div>
       ) : userProfile.connection_status === 'pending' ? (
-        <button className="mt-2 fw-semibold shadow-sm" id='user_details-btn' disabled>
+        <button className="user_details-btn mt-2 fw-semibold shadow-sm" id='' disabled>
           Requested
         </button>
       ) : (
-        <button className="mt-2 fw-semibold shadow-sm" id='user_details-btn' onClick={() => onConnect(userProfile.id)}>
+        <button className="user_details-btn mt-2 fw-semibold shadow-sm" id='' onClick={() => onConnect(userProfile.id)}>
           Connect
         </button>
         )}
@@ -811,8 +842,10 @@ const TraitItem = ({ name, category }) => {
   switch (category) {
     // case 'Core Pillar':
     //   traitStyle = {
-    //     borderColor: 'rgba(253, 147, 90, 0.7)', // orange-600 with opacity
-    //     color: 'rgba(251, 146, 60, 1)', // orange-400
+    //     borderColor: 'rgba(255, 255, 255, 0.7)', // purple-500 with opacity
+    //     color: 'rgba(255, 255, 255, 1)', // purple-300
+    //     // borderColor: 'rgba(253, 147, 90, 0.7)', // orange-600 with opacity
+    //     // color: 'rgba(251, 146, 60, 1)', // orange-400
     //     backgroundColor: 'rgba(255, 247, 237, 0.1)', // orange-50 with opacity
     //     borderWidth: '1px',
     //     borderStyle: 'solid'
@@ -827,10 +860,19 @@ const TraitItem = ({ name, category }) => {
     //     borderStyle: 'solid'
     //   };
     //   break;
-    // case 'Shadow Power':
+    // case 'Stable Foundation':
     //   traitStyle = {
     //     borderColor: 'rgba(155, 140, 247, 0.7)', // purple-500 with opacity
     //     color: 'rgba(192, 182, 255, 1)', // purple-300
+    //     backgroundColor: 'rgba(245, 243, 255, 0.1)', // purple-50 with opacity
+    //     borderWidth: '1px',
+    //     borderStyle: 'solid'
+    //   };
+    //   break;
+    // case 'Shadow Power':
+    //   traitStyle = {
+    //     borderColor: 'rgba(140, 211, 247, 0.7)', // purple-500 with opacity
+    //     color: 'rgba(140, 211, 247,  1)', // purple-300
     //     backgroundColor: 'rgba(245, 243, 255, 0.1)', // purple-50 with opacity
     //     borderWidth: '1px',
     //     borderStyle: 'solid'

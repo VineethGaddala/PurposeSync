@@ -25,7 +25,7 @@ const ChatComponent = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [messages, setMessages] = useState([
-    { id: 1, sender: 'bot', text: 'I\'m Purpose Ai, here to answer your Deep Dive queries.' },
+    { id: 1, sender: 'bot', text: 'I\'m Purpose Ai, here to answer your personal queries.' },
   ]);
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);

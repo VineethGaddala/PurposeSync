@@ -9,7 +9,7 @@
     opacity: 0.8;
 }
 
-#user_details-btn {
+.user_details-btn {
   font-family: Nunito, sans-serif;
   font-weight: bold;
   /* letter-spacing: 1px; */
@@ -27,7 +27,7 @@
   overflow: hidden;
 }
 
-#user_details-btn::after {
+.user_details-btn::after {
   content: "";
   position: absolute;
   left: 0; top: 0;
@@ -38,12 +38,12 @@
   border-radius: 12px;
 }
 
-#user_details-btn:hover {
+.user_details-btn:hover {
   transform: translateY(-2px) scale(1.01);
   box-shadow: 0 10px 24px rgba(155, 140, 247, 0.25), 0 2px 8px rgba(0,0,0,0.12);
 }
 
-#user_details-btn:hover::after {
+.user_details-btn:hover::after {
   opacity: 1;
 }
 
