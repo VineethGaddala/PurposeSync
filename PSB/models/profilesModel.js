@@ -73,13 +73,13 @@ const ProfileModel = {
         text: `
           INSERT INTO profiles (
             userid, fullname, username, 
-            strength_tags, weakness_tags, work_tags, learning_tags, header_tags,
+            strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags,
             connections_count
           )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 0)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0)
           RETURNING *
         `,
-        values: [userId, fullname, newUsername, strength_tags, weakness_tags, work_tags, learning_tags, header_tags]
+        values: [userId, fullname, newUsername, strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags]
       };
 
       const { rows } = await pool.query(insertQuery);

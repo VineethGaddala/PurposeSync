@@ -286,18 +286,6 @@ const ChatComponent = () => {
 
   return (
     <>
-        <style>{`
-            .suggestion-item {
-                padding: 0.5rem 0.75rem;
-                cursor: pointer;
-                border-radius: 6px;
-                transition: background-color 0.2s;
-                color: #E0E0E0;
-            }
-            .suggestion-item:hover {
-                background-color: rgba(255, 255, 255, 0.1);
-            }
-        `}</style>
         <Header hideTopNav={true} />
         <div className="chat-container d-flex flex-column py-2 " style={{ height: 'calc(100vh)' }}>
           <div 

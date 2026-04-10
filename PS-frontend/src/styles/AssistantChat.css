@@ -40,12 +40,12 @@
 
 .bot-message {
   background-color: #2C2C3E;
-  border-radius: 20px 20px 20px 5px; /* Speech bubble effect */
+  border-radius: 0px 12px 12px 12px; /* Speech bubble effect */
 }
 
 .user-message {
   background-color: #3E3E5B;
-  border-radius: 20px 20px 5px 20px; /* Speech bubble effect */
+  border-radius: 12px 0px 12px 12px; /* Speech bubble effect */
 }
 
 .avatar {
@@ -137,4 +137,16 @@
 @keyframes typing {
   0%, 80%, 100% { transform: scale(0); }
   40% { transform: scale(1); }
+}
+
+.suggestion-item {
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: background-color 0.2s;
+    color: #E0E0E0;
+}
+
+.suggestion-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
 }
