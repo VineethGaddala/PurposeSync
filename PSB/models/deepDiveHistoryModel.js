@@ -10,22 +10,22 @@ const ChatHistoryModel = {
 
     // --- 2. [NEW] Fetch Context (For AI) ---
     // Extract the last 3 items from the 'memory_logs' JSON array
-    // async getContext(id) {
-    //     const query = `SELECT memory_logs FROM deep_dive_chat_histories WHERE user_id = $1`;
-    //     const result = await pool.query(query, [id]);
+    async getContext(id) {
+        const query = `SELECT memory_logs FROM deep_dive_chat_histories WHERE user_id = $1`;
+        const result = await pool.query(query, [id]);
         
-    //     if (!result.rows[0] || !result.rows[0].memory_logs) return "";
+        if (!result.rows[0] || !result.rows[0].memory_logs) return "";
 
-    //     const logs = result.rows[0].memory_logs;
+        const logs = result.rows[0].memory_logs;
 
-    //     // Slice the last 3 logs
-    //     const recentLogs = logs.slice(-3); 
+        // Slice the last 3 logs
+        const recentLogs = logs.slice(-3); 
 
-    //     // Format them as a single string
-    //     return recentLogs
-    //         .map((log, index) => `[Interaction ${index + 1}]: ${log.summary}`)
-    //         .join("\n");
-    // },
+        // Format them as a single string
+        return recentLogs
+            .map((log, index) => `[Interaction ${index + 1}]: ${log.summary}`)
+            .join("\n");
+    },
 
     // --- 3. Add Messages to History ---
     async addMessages(id, newMessagesArray) {
