@@ -360,7 +360,7 @@ export default function App() {
     const priorityOrder = {
       'Core Pillar': 1,
       'Stable Foundation': 2,
-      'Stable Foundation': 3,
+      'Shadow Power': 3,
       'Blind Spot': 4,
     };
 

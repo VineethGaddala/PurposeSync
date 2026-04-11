@@ -42,8 +42,11 @@ const ChatHistoryModel = {
 
         const values = [id, JSON.stringify(newMessagesArray)];
         
+        console.log('addMessages called with id:', id, 'newMessagesArray length:', newMessagesArray.length);
+        
         try {
             const result = await pool.query(query, values);
+            console.log("Updated Chat History for user_id:", id, 'messages length now:', result.rows[0].messages.length);
             return result.rows[0].messages;
         } catch (err) {
             console.error("Error saving chat + memory:", err);
