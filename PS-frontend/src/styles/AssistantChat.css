@@ -34,12 +34,12 @@
 
 .message-bubble {
   max-width: 95%;
-  color: #E0E0E0;
+  color: #E2E8F0;
   line-height: 1.5;
 }
 
 .bot-message {
-  background-color: #2C2C3E;
+  background-color: #2A283E;
   border-radius: 0px 12px 12px 12px; /* Speech bubble effect */
 }
 

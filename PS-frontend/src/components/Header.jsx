@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { FaHome, FaUserFriends, FaUsers, FaUser, FaBell, FaSearch, FaRobot, FaStar, FaStarAndCrescent, FaStarOfLife, FaStarHalf, FaStarOfDavid, FaRegStar, FaGrinStars, FaMagic } from "react-icons/fa";
+import { FaHome, FaUserFriends,  FaUser, FaBell, FaSearch, FaMagic } from "react-icons/fa";
 import { FiDownload } from "react-icons/fi";
-import Robot from '../assets/icons/Robot.svg';
 import { Link, NavLink } from "react-router-dom";
 import "../styles/Header.css";
 import { useNotifications } from "../context/NotificationsContext";

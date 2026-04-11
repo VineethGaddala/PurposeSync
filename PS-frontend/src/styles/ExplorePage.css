@@ -2,7 +2,7 @@
 
 /* --- Layout --- */
 .explore-container-wrapper {
-  /* background-color: #1A1D38;  */
+  background-color: #1A1D38;  
   font-family: 'Inter', sans-serif;
   color: #FFFFFF;
   overflow-x: hidden;
@@ -33,9 +33,11 @@
 
 .custom-filter-select {
   background-color: #161834; 
-  border: 1px solid #FFFFFF; 
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
   color: #FFFFFF;
-  border-radius: 6px;
   font-size: 0.9rem;
   padding: 0.3rem 0.6rem;
   box-shadow: none;
