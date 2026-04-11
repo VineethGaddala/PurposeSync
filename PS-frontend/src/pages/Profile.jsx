@@ -423,7 +423,7 @@ export default function App() {
   const showLoader = isLoading || isDataStale;
 
   return (
-    <> 
+    <div> 
       <Header /> 
       {profileStatus === 'Basic' ? (
         <Container className="d-flex flex-column align-items-center justify-content-center" >
@@ -440,9 +440,9 @@ export default function App() {
       ) : (
         <>
           <div className="min-vh-90 text-white ">
-            <div className="container pb-3" style={{ maxWidth: '420px' }}>
+            <div className="container  pb-3" style={{ maxWidth: '430px'}}>
               
-              <main className="px-2 ">
+              <main className=" ">
                 {userProfile && (
                   <UserDetails 
                     userProfile={userProfile}
@@ -725,7 +725,7 @@ export default function App() {
           </div>
         </div>
       )} */}
-    </>
+    </div>
   );
 }
 
@@ -800,7 +800,7 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
         </p>
       </div>
       {isOwner ? (
-        <div className='d-flex align-items-center justify-content-center gap-2 m-0 mt-3 p-0'>
+        <div className='d-flex align-items-center justify-content-center gap-2 m-0 mt-3 p-0 px-1'>
           <button 
             className="user_details-btn fw-semibold shadow-sm" 
             id=''
@@ -818,19 +818,23 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
           </button>
         </div>
       ) : userProfile.connection_status === 'accepted' ? (
-        <div className='d-flex align-items-center justify-content-center gap-2 m-0 p-0'>
+        <div className='d-flex align-items-center justify-content-center gap-2 m-0 p-0 px-1 '>
           <button className="user_details-btn mt-2 fw-semibold shadow-sm" style={{width: '98%'}} onClick={() => navigate(`/user/chat/${userProfile.id}`)}  >
             Chat
           </button>
         </div>
       ) : userProfile.connection_status === 'pending' ? (
-        <button className="user_details-btn mt-2 fw-semibold shadow-sm" id='' disabled>
-          Requested
-        </button>
+        <div className='d-flex align-items-center justify-content-center gap-2 m-0 mt-3 p-0 px-1'>
+          <button className="user_details-btn mt-2 fw-semibold shadow-sm mx-1" id='' disabled>
+            Requested
+          </button>
+        </div>
       ) : (
-        <button className="user_details-btn mt-2 fw-semibold shadow-sm" id='' onClick={() => onConnect(userProfile.id)}>
-          Connect
-        </button>
+        <div className='d-flex align-items-center justify-content-center gap-2 m-0 mt-3 p-0 px-1'>
+          <button className="user_details-btn mt-2 fw-semibold shadow-sm mx-1" id='' onClick={() => onConnect(userProfile.id)}>
+            Connect
+          </button>
+      </div>
         )}
     </div>
   );
