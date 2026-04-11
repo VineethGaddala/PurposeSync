@@ -35,7 +35,7 @@ const ChatHistoryModel = {
             VALUES ($1, $2::jsonb)
             ON CONFLICT (user_id) 
             DO UPDATE SET 
-                messages = deep_dive_chat_histories.messages || $2::jsonb,
+                messages = COALESCE(deep_dive_chat_histories.messages, '[]'::jsonb) || $2::jsonb,
                 last_updated = NOW()
             RETURNING messages;
         `;

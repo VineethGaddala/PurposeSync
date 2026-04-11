@@ -126,14 +126,6 @@ const askDeepDive = async (req, res) => {
         const result = await model.generateContent(finalPrompt);
         const finalAnswerForUser = result.response.text();
 
-        // DEDUCT CREDIT (Only if AI succeeds) 📉
-        const newCredits = userCredits - 1;
-        try {
-            await pool.query('UPDATE users SET credits = $1 WHERE userid = $2', [newCredits, id]);
-        } catch (updateError) {
-            // If credit deduction fails, log it but don't fail the request for the user.
-            console.error("Failed to deduct credit for user:", id, updateError);
-        }
 
         // 7. The MEMORY_LOG split logic is no longer needed with a conversational approach.
 
@@ -147,6 +139,15 @@ const askDeepDive = async (req, res) => {
         // 9. Save the new messages to the history.
         // The model method `addMessages` now just needs to append the new messages.
         await ChatHistoryModel.addMessages(id, newMessages);
+
+        // DEDUCT CREDIT (Only if AI succeeds) 📉
+        const newCredits = userCredits - 1;
+        try {
+            await pool.query('UPDATE users SET credits = $1 WHERE userid = $2', [newCredits, id]);
+        } catch (updateError) {
+            // If credit deduction fails, log it but don't fail the request for the user.
+            console.error("Failed to deduct credit for user:", id, updateError);
+        }
 
         // 10. Send a Push Notification to the User
         await sendNotificationToUser(id, {
