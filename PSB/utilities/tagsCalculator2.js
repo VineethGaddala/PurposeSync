@@ -1,8 +1,6 @@
 const calculateTags = (user) => { //remove comment in production.
     
-// const calculateTags = () => { //remove comment in testing
-//     const user = require('./testUser.json'); //remove comment in testing
-
+    
     // 1. DATA EXTRACTION (3-Chart Architecture)
     const bc = user.bhava_chalit || {}; 
     const d1 = user.d1 || {};          
@@ -68,8 +66,6 @@ const calculateTags = (user) => { //remove comment in production.
         // 4. VARGOTTAMA CHECK: Double the weight (2.0x) per documentation
         const vargottamaMod = d1[pKey]?.sign === d9[pKey]?.sign ? 2.0 : 1.0;
         
-        // Final Calculation
-        console.log(`Calculating Strength for ${planet}: Raw=${rawShad}, Fruitfulness=${fruitfulness}, D9Dignity=${d9Dignity}, VargottamaMod=${vargottamaMod}`);
         return rawShad * fruitfulness * d9Dignity * vargottamaMod;
     };
 
@@ -388,26 +384,8 @@ const calculateTags = (user) => { //remove comment in production.
     const phaseMap = { 'Saturn': "Building Foundations", 'Jupiter': "Rapid Growth", 'Mars': "Career Peak / Action", 'Sun': "Identity & Authority", 'Mercury': "Exploration & Learning", 'Venus': "Creative Flow & Comfort", 'Rahu': "Deep Transformation", 'Ketu': "Seeking Clarity", 'Moon': "Introspection & Healing" };
     const lordFullName = getCurrentMahadashaLord(vimsottari);
 
-    // // --- DEBUG LOGGING FOR TESTING --- Rapid Growth
-    // console.log(`--- SWOT TAGS GENERATION REPORT ---`);
-    // console.log(`Current Life Phase: ${phaseMap[lordFullName] || "Building Foundations"}`);
-    
-    // for (const categoryName in swot) {
-    //     console.log(`[${categoryName.toUpperCase()}]`);
-    //     let hasTags = false;
-    //     for (const subDivision in swot[categoryName]) {
-    //         if (swot[categoryName][subDivision].length > 0) {
-    //             hasTags = true;
-    //             console.log(`  ${subDivision}:`);
-    //             swot[categoryName][subDivision].forEach(tag => console.log(`- ${tag}`));
-    //         }
-    //     }
-    //     if (!hasTags) {
-    //         console.log(`  No tags generated.`);
-    //     }
-    // }
 
-    return {
+    return { 
         header_tags: {
             // Archetype logic needs to be updated to pick from sub-divisions
             archetype: (swot.work["Core Pillar"][0]?.name) || (swot.work["Stable Foundation"][0]?.name) || 

@@ -9,4 +9,4 @@ const { generateTags, regenerateTagsAndUpdateProfile } = require('../controllers
 router.post('/generateTags', authMiddleware, generateTags);
 router.post('/regenerate-tags', authMiddleware, regenerateTagsAndUpdateProfile );
 
-module.exports = router; 
+module.exports = router;  

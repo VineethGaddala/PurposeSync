@@ -1,7 +1,7 @@
 const AstroModel = require('../models/astroAPI_Model');
-const TagsModel = require('../models/tagsModel');
 const ProfileModel = require('../models/profilesModel');
 const { calculateTags } = require('../utilities/tagsCalculator2');
+const { calculateTags1 } = require('../utilities/tagsCalculator1');
 
 const generateTags = async (req, res) => {
     try {
@@ -21,10 +21,27 @@ const generateTags = async (req, res) => {
             vimsottari: user.vimsottari
         });
 
-        console.log('Calculated Tags:', calculatedTags); // Debug log
+        console.log('Calculated general Tags:', calculatedTags); // Debug log
 
-        // 3. Save/Update tags to the new 'tags_profile' column in the story_mode table
-        await TagsModel.saveTags({ userId: id, tagsProfile: calculatedTags });
+        const categoricalTags = calculateTags1({
+            d1: user.d1,
+            d9: user.d9,
+            shadbala: user.shadbala,
+            bhavaChalit: user.bhavaChalit
+        });
+
+
+        const profileRes = await ProfileModel.upsertProfile({
+            userId: id,
+            fullname: req.user.fullname,
+            strength_tags : calculatedTags.swot_analysis.strengths_tags || [],
+            weakness_tags : calculatedTags.swot_analysis.weaknesses_tags || [],
+            learning_tags : calculatedTags.swot_analysis.learning_tags || [],
+            work_tags : calculatedTags.swot_analysis.work_tags || [],
+            connection_tags : calculatedTags.swot_analysis.connections_tags || [],
+            header_tags : calculatedTags.header_tags || [],
+            categorical_tags : categoricalTags || [],
+        });
 
         res.status(200).json({ message: "Tags generated and saved successfully.", tags: calculatedTags });
 
@@ -51,25 +68,23 @@ const regenerateTagsAndUpdateProfile = async (req, res) => {
             vimsottari: userAstroData.vimsottari
         });
 
-        // This saves the full tag object to the 'story_mode' table
-        await TagsModel.saveTags({ userId: id, tagsProfile: calculatedTags });
+        const categoricalTags = calculateTags1({
+            d9: userAstroData.d9,
+            d1: userAstroData.d1,
+            shadbala: userAstroData.shadbala,
+            bhavaChalit: userAstroData.bhavaChalit
+        });
 
-        // --- Part 2: Logic from updateTagsData (Update the 'profiles' table) ---
-        const swot = calculatedTags.swot_analysis || {};
-        const header_tags = calculatedTags.header_tags || {};
-
-        // The user's fullname is needed for the upsert logic if it's a new profile
-        const fullname = req.user.fullname;
-
-        await ProfileModel.upsertProfile({
+        const profileRes = await ProfileModel.upsertProfile({
             userId: id,
-            fullname: fullname,
-            strength_tags : swot.strengths_tags || [],
-            weakness_tags : swot.weaknesses_tags || [],
-            learning_tags : swot.learning_tags || [],
-            work_tags : swot.work_tags || [],
-            connection_tags : swot.connections_tags || [],
-            header_tags : header_tags || {},
+            fullname: req.user.fullname,
+            strength_tags : calculatedTags.swot_analysis.strengths_tags || [],
+            weakness_tags : calculatedTags.swot_analysis.weaknesses_tags || [],
+            learning_tags : calculatedTags.swot_analysis.learning_tags || [],
+            work_tags : calculatedTags.swot_analysis.work_tags || [],
+            connection_tags : calculatedTags.swot_analysis.connections_tags || [],
+            header_tags : calculatedTags.header_tags || [],
+            categorical_tags : categoricalTags || [],
         });
 
         res.status(200).json({ message: "Tags have been regenerated and profile updated successfully." });

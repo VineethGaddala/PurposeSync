@@ -7,7 +7,7 @@ import api from '../api';
 import Robot from '../assets/icons/Robot.svg';
 import ProfileCompletion from '../components/ProfileCompletion';
 import FeedbackForm from '../components/FeedbackForm';
-import Header from '../components/Header';
+// import Header from '../components/Header';
 import { FaListUl } from 'react-icons/fa';
 
 
@@ -286,7 +286,7 @@ const ChatComponent = () => {
 
   return (
     <>
-        <Header hideTopNav={true} />
+        {/* <Header hideTopNav={true} /> */}
         <div className="chat-container d-flex flex-column py-2 " style={{ height: 'calc(100vh)' }}>
           <div 
             className="d-flex align-items-center justify-content-between gap-2 pb-1 pe-2 " 
@@ -470,12 +470,7 @@ const ChatComponent = () => {
                 </div> */}
             </footer>
             
-            {/* Used for extra spacing at the bottom on mobile so that the nav bar doesn't cover content */}
-            <div 
-            className='d-flex d-md-none'
-            style={{paddingTop: '50px'}}
-            >
-            </div>
+            
             
             </>
             )}
@@ -582,7 +577,7 @@ const ChatComponent = () => {
           </div>
         </div>
       </div>
-    )}
+    )} 
     </>
   );
 };

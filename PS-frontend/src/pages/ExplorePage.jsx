@@ -24,31 +24,33 @@ export default function ExplorePage() {
       const response = await api.get('/user/exploreProfiles');
  
       const profilesArray = response.data;
+      console.log('Fetched profiles data:', profilesArray); // Debug log to check the structure of fetched data
 
       const formattedData = profilesArray.map(profile => {
-        const scores = profile.scores || { overall: 0, resonance: 0, harmony: 0 };
+        const scores = profile.scores.overall_sync_score || 0 ;
+
+        // switching to basic single overall score for now.
 
         // Define score types with their properties   filter
-        const scoreMap = [
-            { type: 'harmony', value: scores.harmony, label: 'collab', class: 'theme-harmony' },
-            { type: 'resonance', value: scores.resonance, label: 'echo', class: 'theme-resonance' },
-            { type: 'overall', value: scores.overall, label: 'Sync', class: 'theme-overall' }
-        ];
+        // const scoreMap = [ 
+        //     { type: 'harmony', value: scores.harmony, label: 'collab', class: 'theme-harmony' },
+        //     { type: 'resonance', value: scores.resonance, label: 'echo', class: 'theme-resonance' },
+        //     { type: 'overall', value: scores.overall, label: 'Sync', class: 'theme-overall' }
+        // ];
 
         // Sort by value descending. The order in scoreMap handles ties (harmony > resonance > overall).
-        scoreMap.sort((a, b) => b.value - a.value);
+        // scoreMap.sort((a, b) => b.value - a.value);
 
-        const dominantScore = scoreMap[0];
+        // const dominantScore = scoreMap[0];
 
         return {
           id: profile.userid,
           name: profile.fullname,
           img: profile.img || DefaultAvatar,
           connection_status: profile.connection_status,
-          // Add new properties based on the highest score
-          highestScore: dominantScore.value,
-          scoreLabel: dominantScore.label,
-          scoreType: dominantScore.type,
+          // highestScore: dominantScore.value,
+          // scoreLabel: dominantScore.label,
+          // scoreType: dominantScore.type,
           scores: scores, // Keep original scores for filtering
         };
       });
@@ -108,18 +110,18 @@ export default function ExplorePage() {
       case 'Highest Score':
         sortedData = [...originalSuggestions].sort((a, b) => b.highestScore - a.highestScore);
         break;
-      case 'echo':
-        // Filter for profiles where resonance is dominant, then randomize the order
-        sortedData = originalSuggestions
-          .filter(user => user.scoreType === 'resonance')
-          .sort(() => Math.random() - 0.5);
-        break;
-      case 'collab':
-        // Filter for profiles where harmony is dominant, then randomize the order
-        sortedData = originalSuggestions
-          .filter(user => user.scoreType === 'harmony')
-          .sort(() => Math.random() - 0.5);
-        break;
+      // case 'echo':
+      //   // Filter for profiles where resonance is dominant, then randomize the order
+      //   sortedData = originalSuggestions
+      //     .filter(user => user.scoreType === 'resonance')
+      //     .sort(() => Math.random() - 0.5);
+      //   break;
+      // case 'collab':
+      //   // Filter for profiles where harmony is dominant, then randomize the order
+      //   sortedData = originalSuggestions
+      //     .filter(user => user.scoreType === 'harmony')
+      //     .sort(() => Math.random() - 0.5);
+      //   break;
       default: // 'Default'
         sortedData = [...originalSuggestions];
         break;
@@ -170,9 +172,9 @@ const getStatusColor = (score) => {
             onChange={(e) => setFilter(e.target.value)}
           >
             <option value="Default">Default</option>
-            {/* <option value="Highest Score">Highest Score</option> */}
-            <option value="echo">Echo</option>
-            <option value="collab">Collab</option>
+            <option value="Highest Score">Highest Score</option>
+            {/* <option value="echo">Echo</option>
+            <option value="collab">Collab</option> */}
           </select>
         </div>
       </div>
@@ -205,9 +207,10 @@ const getStatusColor = (score) => {
               {/* Sync Score & Connect Button (Right aligned group) */}
               <div className="d-flex align-items-center gap-3">
                 <span className="sync-score-text">
-                  {user.scoreLabel}: <span className="score-val">{user.highestScore}%</span>
+                  {/* {user.scoreLabel}: <span className="score-val">{user.highestScore}%</span> */}
+                  sync :  <span className="score-val">{user.scores}%</span>
                 </span>
-                <div className={`status-dot ${getStatusColor(user.highestScore)} `}></div>
+                <div className={`status-dot ${getStatusColor(user.scores)} `}></div>
                 {user.connection_status === 'accepted' ? (
                   <button className="btn btn-chat-sm" onClick={() => navigate(`/chat/${user.id}`)}>Chat</button>
                 ) : user.connection_status === 'pending' ? (

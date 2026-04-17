@@ -13,7 +13,7 @@ const LandingPage = () => {
   //   if (token) {
   //     navigate('/user/home');
   //   }
-  // }, [navigate]);
+  // }, [navigate]); Login
 
   useEffect(() => {
     const isPWAActive = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.fullscreen;
@@ -57,7 +57,14 @@ const LandingPage = () => {
           PurposeSync
         </span>
         <div className="d-flex gap-2 mt-2 mt-md-0" >
-          {isAppInstalled ? (
+          <button
+              onClick={() => navigate('/auth/login')}
+              className="btn btn-sm btn-outline-light rounded-pill btn-get-started"
+              style={{ minWidth: 90 }}
+            >
+              Login
+            </button>
+          {/* {isAppInstalled ? (
             <button
               onClick={() => navigate('/auth/login')}
               className="btn btn-sm btn-outline-light rounded-pill"
@@ -74,7 +81,7 @@ const LandingPage = () => {
             >
               <FiDownload size={30} color="white" style={{ strokeWidth: '3px' }} />
             </button>
-          ) : null}
+          ) : null} */}
         </div>
       </div>
 

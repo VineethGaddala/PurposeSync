@@ -52,7 +52,6 @@ export default function ReportGeneration() {
       }
 
       const res = await api.put('/auth/hide-profile');
-      await api.post('/user/updateTags');
 
       if (res.status === 200 && res.data.token) {
         localStorage.setItem('token', res.data.token);

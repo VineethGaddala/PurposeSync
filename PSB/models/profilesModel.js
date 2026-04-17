@@ -29,7 +29,7 @@ const ProfileModel = {
   },
 
   // Main Function: Update or Insert Profile
-  async upsertProfile({ userId, fullname, strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags }) {
+  async upsertProfile({ userId, fullname, strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags, categorical_tags}) {
     if (!userId) return null;
 
 
@@ -55,11 +55,12 @@ const ProfileModel = {
             learning_tags = $6,  
             connection_tags = $7,          
             header_tags = $8,
+            categorical_tags = $9,
             updated_at = NOW()
           WHERE userid = $1
           RETURNING *
         `,
-        values: [userId, fullname, strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags]
+        values: [userId, fullname, strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags, categorical_tags]
       };
 
       const { rows } = await pool.query(updateQuery);
@@ -73,13 +74,13 @@ const ProfileModel = {
         text: `
           INSERT INTO profiles (
             userid, fullname, username, 
-            strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags,
+            strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags, categorical_tags,
             connections_count
           )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 0)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 0)
           RETURNING *
         `,
-        values: [userId, fullname, newUsername, strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags]
+        values: [userId, fullname, newUsername, strength_tags, weakness_tags, work_tags, learning_tags, connection_tags, header_tags, categorical_tags]
       };
 
       const { rows } = await pool.query(insertQuery);

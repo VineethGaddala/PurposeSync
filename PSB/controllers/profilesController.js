@@ -1,5 +1,4 @@
-const Tags = require('../models/tagsModel');
-const ProfileModel = require('../models/profilesModel'); // Import ProfileModel
+const ProfileModel = require('../models/profilesModel'); // Import ProfileModel 
 const pool = require('../utilities/db');
 
 
@@ -7,27 +6,41 @@ const updateTagsData = async (req, res) => {
     try {
         const id = req.user.id;
 
-        const tagsData = await Tags.getTags(id);
-        const swot = tagsData.swot_analysis || {}; // Safety check
-        const header_tags = tagsData.header_tags || {}; // Safety check
+        // 1. Retrieve Astro Data
+        const user = await AstroModel.getAstro1Data({ id });
+        if (!user) {
+            return res.status(404).json({ message: "Astro data not found. Please complete onboarding first." });
+        }
 
+        // 2. Calculate Tags using the deterministic algorithm
+        const calculatedTags = calculateTags({
+            bhavaChalit: user.bhavaChalit,
+            d1: user.d1,
+            shadbala: user.shadbala,
+            vimsottari: user.vimsottari
+        });
 
-        // 4. Update the Profile Table
-        // (Assuming you have a helper like ProfileModel.update)
-        
-        const profileRes = await ProfileModel.upsertProfile({
-            userId: id,
-            fullname: req.user.fullname,
-            strength_tags : swot.strengths_tags || [],
-            weakness_tags : swot.weaknesses_tags || [],
-            learning_tags : swot.learning_tags || [],
-            work_tags : swot.work_tags || [],
-            connection_tags : swot.connections_tags || [],
-            header_tags : header_tags || [],
+        console.log('Calculated general Tags:', calculatedTags); // Debug log
+
+        const categoricalTags = calculateTags1({
+            d1: user.d1,
+            d9: user.d9,
+            shadbala: user.shadbala,
+            bhavaChalit: user.bhavaChalit
         });
 
 
-
+        const profileRes = await ProfileModel.upsertProfile({
+            userId: id,
+            fullname: req.user.fullname,
+            strength_tags : calculatedTags.swot_analysis.strengths_tags || [],
+            weakness_tags : calculatedTags.swot_analysis.weaknesses_tags || [],
+            learning_tags : calculatedTags.swot_analysis.learning_tags || [],
+            work_tags : calculatedTags.swot_analysis.work_tags || [],
+            connection_tags : calculatedTags.swot_analysis.connections_tags || [],
+            header_tags : calculatedTags.header_tags || [],
+            categorical_tags : categoricalTags || [],
+        });
 
 
         if (!profileRes) {

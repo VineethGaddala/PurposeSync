@@ -4,7 +4,7 @@ const ExploreModel = {
     async getAllProfiles(currentUserId){
         const query = {
             text: `
-                SELECT p.*, c.status as connection_status
+                SELECT p.fullname, p.username, p.avatar_url, p.userid, p.categorical_tags,  c.status as connection_status
                 FROM profiles p
                 LEFT JOIN connections c ON 
                     (c.requester_id = $1 AND c.recipient_id = p.userid) OR 

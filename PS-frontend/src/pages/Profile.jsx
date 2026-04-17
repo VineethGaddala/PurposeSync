@@ -125,8 +125,10 @@ export default function App() {
 
       const connection_status = userId ? response.data.connection_status : null;
 
-      const getScores = userId ? response.data.scores : null;
+      const getScores = userId ? response.data.scores.overall_sync_score : null;
       setScores(getScores);
+
+      userId && console.log(`Fetched profile for userId ${userId}:`, profileData, 'Connection Status:', connection_status, 'Scores:', getScores);
 
       if (!profileData) {
         console.error("Profile data not found in API response");
@@ -160,7 +162,7 @@ export default function App() {
 
       console.log('Raw tags data::', tags);
 
-      // Set Profile Status
+      // Set Profile Status 
       const data = {
         id: profileData.userid,
         img: profileData.avatar_url || DefaultAvatar,
@@ -763,21 +765,9 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
             <div className="row p-0 m-0" id='' >
             {scores && (
                 <div className='col-12 row p-0 m-0'>
-                  {scores.resonance >= scores.harmony ? (
-                    < div className='col-12 row p-0 m-0'>
-                      <p  className='user-sync-score col-5 p-0 m-0 text-start'>
-                        Echo: <span className='sync-score-numbers '>{scores?.resonance || '0'}%</span>
-                      </p>
-                      <p className='user-sync-score col-7 p-0  m-0'>
-                        Harmony: <span className='sync-score-numbers'>{scores?.harmony || '0'}%</span>
-                      </p>
-                    </div>
-                  ) : (
-                    < div className='col-12 row'>
-                      <p className='user-sync-score col-7 p-0 m-0 text-start'>Harmony: <span className='sync-score-numbers'>{scores?.harmony || '0'}% </span></p>
-                      <p className='user-sync-score col-5 p-0  m-0'>Echo: <span className='sync-score-numbers'>{scores?.resonance || '0'}%</span></p>
-                    </div>
-                  )}
+                  < div className='col-12 row'>
+                    <p className='user-sync-score col-7 p-0 m-0 text-start'>sync score: <span className='sync-score-numbers'>{scores || '0'}% </span></p>
+                  </div>
                 </div>
               )}
             </div>
