@@ -795,7 +795,7 @@ const UserDetails = ({ userProfile, isOwner, scores, onEdit, onConnect, onMenuCl
             id=''
             onClick={onEdit}
           >
-            Update
+            Edit
           </button>
 
           <button 

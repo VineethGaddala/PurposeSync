@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-/* --- Layout --- */
+/* --- Layout --- */ 
 .explore-container-wrapper {
   background-color: #1A1D38;  
   font-family: 'Inter', sans-serif;
@@ -154,6 +154,8 @@
 .theme-harmony{
   border-color: #3b83f6a4;
 }
+
+
 
 /* --- Responsive Tweak --- */
 /* On very small screens, ensure username truncates to show sync score */

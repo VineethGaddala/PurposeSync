@@ -507,16 +507,6 @@ const ChatComponent = () => {
                 </div>
                 <div className="modal-body">
                   <div className="text-4xl mb-3" style={{fontSize: '2.5rem'}}>⏳</div>
-                  <p className="text-white-50 mb-4">
-                    You've used all your free Deep Dive questions. 
-                    Since we are in Beta, you can request a refill for free!
-                  </p>
-
-                  {creditRequestError && (
-                    <div className="alert alert-danger small p-2 mb-3">
-                      {creditRequestError}
-                    </div>
-                  )}
                   
                   {isBonusAvailable && (
                     <div className="mb-4 p-3 rounded text-center" style={{backgroundColor: 'rgba(155, 140, 247, 0.1)'}}>
@@ -536,6 +526,17 @@ const ChatComponent = () => {
                         </button>
                     </div>
                   )}
+                  <p className="text-white-50 mb-4">
+                    You've used all your free Deep Dive questions. 
+                    Since we are in Beta, you can request a refill for free!
+                  </p>
+
+                  {creditRequestError && (
+                    <div className="alert alert-danger small p-2 mb-3">
+                      {creditRequestError}
+                    </div>
+                  )}
+                  
                 </div>
                 <div className="modal-footer border-top-0 justify-content-center gap-3">
                   <button 

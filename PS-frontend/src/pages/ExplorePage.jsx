@@ -186,13 +186,13 @@ const getStatusColor = (score) => {
             <div key={user.id} className={`explore-card p-2 d-flex align-items-center`}>
               
               {/* Avatar */}
-              <div className='image_div d-flex align-items-center justify-content-center'>
+              <div className=' d-flex align-items-center justify-content-center pe-2'>
                 <img 
                 src={user.img} 
                 alt={user.name} 
                 className="avatar-img rounded-circle"
                 onClick={() => navigate(`/user/profile/${user.id}`)}
-                style={{ cursor: 'pointer' }}
+                style={{ cursor: 'pointer', width: '40px', height: '40px', objectFit: 'cover' }}
                 />
               </div>
 
