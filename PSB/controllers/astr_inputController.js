@@ -3,13 +3,18 @@ const { geocodeAddress } = require('../utilities/geocoder');
  
 const detail1 = async (req, res) => {
     try { 
+        /*
+        {
+            now we only offer astrology theme, so no need to check if theme is already set. If we add more themes in future, we can add this check back in.
+        }
         // const userId = req.user.id;
         // const userDetails = await User.findById(userId);
 
         // Check if theme (astrology) is already set
         // if (userDetails && userDetails.astrology) {
         //     return res.status(200).json({ message: 'Theme already selected. No action taken.' });
-        // }
+        // } 
+        */
 
         const { theme } = req.body;
         if ( !theme ) {
@@ -57,7 +62,6 @@ const detail2 = async (req, res) => {
         }
 
         //2. store the details in database
-        // The JWT payload is { user: { id: ... } }. The auth middleware likely sets req.user to the payload's user object.
         if (!req.user || !req.user.id) {
             return res.status(401).json({ message: 'Not authorized, token failed' });
         }

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Header from '../components/Header';
 import '../styles/Profile.css';
 import api from '../api';
 import ProfileCompletion from '../components/ProfileCompletion';
@@ -426,7 +425,7 @@ export default function App() {
 
   return (
     <div> 
-      <Header /> 
+      
       {profileStatus === 'Basic' ? (
         <Container className="d-flex flex-column align-items-center justify-content-center" >
           <ProfileCompletion progress={profileProgress} />

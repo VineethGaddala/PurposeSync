@@ -1,6 +1,5 @@
 import  { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Header from '../components/Header'
 import { Container } from 'react-bootstrap'
 import ProfileCompletion from '../components/ProfileCompletion'
 import '../styles/Friends.css'
@@ -131,7 +130,7 @@ export default function FriendsPage() {
 
   return (
     <>
-      <Header />
+      
 
       {profileProgress !== 51 && (
         <div className="friends-container-wrapper min-vh-100">

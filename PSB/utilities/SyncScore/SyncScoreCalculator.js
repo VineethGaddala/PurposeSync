@@ -67,7 +67,7 @@ const SyncScoreCalculator = {
         const getAllPositive = (user) => CATEGORIES.flatMap(cat => user[cat] || []).map(this._norm);
 
         const checkAntidote = (problems, cures) => {
-            // If the user has NO weaknesses, synergy is technically 100% (no problems to fix)
+            // If the user has NO weaknesses, synergy is technically 100% or 80% (no problems to fix)
             if (problems.length === 0) return 80; 
             
             let hits = 0;
@@ -80,8 +80,8 @@ const SyncScoreCalculator = {
             return (hits / problems.length) * 100;
         };
 
-        console.log("weaknesses A:", getWeaknesses(userA));
-        console.log("Weaknesses B:", getWeaknesses(userB));
+        // console.log("weaknesses A:", getWeaknesses(userA));
+        // console.log("Weaknesses B:", getWeaknesses(userB));
 
         const synergyAtoB = checkAntidote(getWeaknesses(userA), getAllPositive(userB));
         const synergyBtoA = checkAntidote(getWeaknesses(userB), getAllPositive(userA));
@@ -120,7 +120,6 @@ const SyncScoreCalculator = {
 
         overall = Math.max(10, Math.min(Math.round(overall), 99));
 
-        
         const finalTags = {
             overall_sync_score: overall,
             pillars: {

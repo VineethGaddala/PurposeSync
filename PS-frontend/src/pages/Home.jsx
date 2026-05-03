@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Header from '../components/Header'
 import ProfileCompletion from '../components/ProfileCompletion'
 import TabbingComponent from '../components/TabbingComponent'
 import { useAuth } from '../components/useAuth';
@@ -69,7 +68,6 @@ function Home() {
 
   return (
     <>
-      <Header />
       
       <ProfileCompletion progress={profileProgress} />
 

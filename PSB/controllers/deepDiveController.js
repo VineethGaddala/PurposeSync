@@ -59,11 +59,6 @@ const askDeepDive = async (req, res) => {
         // 2. GET CURRENT CREDITS & CHECK BALANCE (The Gatekeeper) 🛑
         const creditResult = await pool.query('SELECT credits FROM users WHERE userid = $1', [id]);
 
-        if (!creditResult.rows[0]) {
-            // This should not happen for a logged-in user, but as a safeguard.
-            return res.status(404).json({ message: "User not found." });
-        }
-
         const userCredits = creditResult.rows[0].credits;
 
         if (userCredits <= 0) {
@@ -125,10 +120,6 @@ const askDeepDive = async (req, res) => {
         // 6. Call Gemini API
         const result = await model.generateContent(finalPrompt);
         const finalAnswerForUser = result.response.text();
-
-
-        // 7. The MEMORY_LOG split logic is no longer needed with a conversational approach.
-
 
         // 8. Create an array of the new messages for UI
         const newMessages = [

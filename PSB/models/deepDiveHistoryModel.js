@@ -54,22 +54,6 @@ const ChatHistoryModel = {
         }
     },
 
-    // --- 4. Count User Queries ---
-    async countUserQueries(id) {
-        const query = `
-            SELECT COUNT(*)::int
-            FROM (
-                SELECT jsonb_array_elements(messages) as message
-                FROM deep_dive_chat_histories
-                WHERE user_id = $1
-            ) as user_messages
-            WHERE message->>'sender' = 'user';
-        `;
-        const result = await pool.query(query, [id]);
-        // If no history, the inner query returns no rows, and COUNT is 0.
-        // The result will be a single row with count: '0'.
-        return result.rows[0] ? parseInt(result.rows[0].count, 10) : 0;
-    }
 };
 
 module.exports = ChatHistoryModel;

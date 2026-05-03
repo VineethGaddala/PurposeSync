@@ -8,7 +8,7 @@ const authMiddleware = (req, res, next) => {
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ msg: 'No token, authorization denied' });
   }
-
+ 
   try {
     // Extract token from "Bearer <token>"
     const token = authHeader.split(' ')[1];

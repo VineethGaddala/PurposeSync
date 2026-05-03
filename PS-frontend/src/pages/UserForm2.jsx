@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import '../styles/UserForm2.css';
-import Header from '../components/Header';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClock } from '@fortawesome/free-solid-svg-icons';
 import { useNavigate, Link, redirect } from 'react-router-dom';
@@ -119,7 +118,7 @@ export default function UserDetailsForm() {
 
   return (
     <>
-      {/* <Header /> */}
+      
 
       {/* RENDER THE MODAL */}
       <ConfirmationModal 

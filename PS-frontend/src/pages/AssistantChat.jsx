@@ -7,7 +7,6 @@ import api from '../api';
 import Robot from '../assets/icons/Robot.svg';
 import ProfileCompletion from '../components/ProfileCompletion';
 import FeedbackForm from '../components/FeedbackForm';
-// import Header from '../components/Header';
 import { FaListUl } from 'react-icons/fa';
 
 
@@ -35,7 +34,8 @@ const ChatComponent = () => {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const chatBodyRef = useRef(null);
-  const textareaRef = useRef(null);  const suggestionsRef = useRef(null);
+  const textareaRef = useRef(null);  
+  const suggestionsRef = useRef(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const { userId } = useAuth();
 
@@ -101,7 +101,7 @@ const ChatComponent = () => {
     }
   }, []);
 
-  // Effect to scroll to the bottom when new messages are added Story Mode
+  // Effect to scroll to the bottom when new messages are added or when the component mounts with existing messages
   useEffect(() => {
     if (chatBodyRef.current) {
       chatBodyRef.current.scrollTop = chatBodyRef.current.scrollHeight;
@@ -286,10 +286,10 @@ const ChatComponent = () => {
 
   return (
     <>
-        {/* <Header hideTopNav={true} /> */}
+        
         <div className="chat-container d-flex flex-column py-2 " style={{ height: 'calc(100vh)' }}>
           <div 
-            className="d-flex align-items-center justify-content-between gap-2 pb-1 pe-2 " 
+            className="d-flex align-items-center justify-content-between gap-2 pb-2 pe-2 " 
           >
             <div className="d-flex align-items-center gap-2 ms-1"
               onClick={() => navigate(-1)} 
@@ -393,7 +393,7 @@ const ChatComponent = () => {
             
             
             {/* Chat Footer */}
-            <footer className="chat-footer p-1 px-2 pb-3 position-relative">
+            <footer className="chat-footer p-1 px-2 pb-2 position-relative">
                 
                 {showSuggestions && (
                   <div ref={suggestionsRef} className="suggestions-window p-3 rounded" style={{

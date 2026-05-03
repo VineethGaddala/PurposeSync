@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/ExplorePage.css';
 import api from '../api';
-import Header from '../components/Header';
 import { useAuth } from '../components/useAuth';
 import ProfileCompletion from '../components/ProfileCompletion';
 import { Container } from 'react-bootstrap';
@@ -46,9 +45,10 @@ export default function ExplorePage() {
         return {
           id: profile.userid,
           name: profile.fullname,
-          img: profile.img || DefaultAvatar,
+          img: profile.avatar_url || profile.img || DefaultAvatar,
           connection_status: profile.connection_status,
           // highestScore: dominantScore.value,
+          highestScore: scores, // right now, we are only using the overall score, so this is effectively the same as scores.overall_sync_score
           // scoreLabel: dominantScore.label,
           // scoreType: dominantScore.type,
           scores: scores, // Keep original scores for filtering
@@ -140,7 +140,7 @@ const getStatusColor = (score) => {
   if (profileStatus === 'Basic') {
     return (
       <>
-        <Header />
+        
         <Container className="d-flex flex-column align-items-center justify-content-center" >
           <ProfileCompletion progress={profileProgress} />
           <div className="text-center mt-4 p-4 rounded shadow-sm" style={{ maxWidth: '350px' }}>
@@ -156,7 +156,7 @@ const getStatusColor = (score) => {
  
   return (
     <>
-    <Header />
+    
 
     <div className="explore-container-wrapper min-vh-100">
 

@@ -10,8 +10,8 @@ const api = axios.create({
  * Use an interceptor to dynamically add the Authorization header to requests.
  * This function is called before every request is sent.
  */
-api.interceptors.request.use(
-  (config) => {
+api.interceptors.request.use( // intercept ( catch ) outgoing requests
+  (config) => { // config is the object that contains every detail about the request being made
     const token = localStorage.getItem('token');
     if (token) {
       // If a token exists, add it to the Authorization header.

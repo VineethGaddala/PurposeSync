@@ -54,7 +54,7 @@ const io = new Server(server, {
     origin: ["http://localhost:3000",
   "http://localhost:5173",
   process.env.CLIENT_URL], // Add your Frontend URL here
-    methods: ["GET", "POST"],
+    methods: ["GET", "POST", "PUT", "DELETE"],
   },
 });
 
@@ -131,13 +131,13 @@ const startServer = async () => {
   app.use("/feedback", feedbackRoutes);
 
   // --- Start the SERVER first so Render sees the open port ---
-  server.listen(port, '0.0.0.0', () => {
+  server.listen(port, '0.0.0.0', () => { // Listen on all interfaces (0.0.0.0) for Render compatibility
     console.log(`Server listening at http://localhost:${port}`);
   });
 
   // --- FIX 502 ERRORS ---
-  server.keepAliveTimeout = 120 * 1000;
-  server.headersTimeout = 120 * 1000;
+  // server.keepAliveTimeout = 120 * 1000;
+  // server.headersTimeout = 120 * 1000;
 
   // --- THEN test DB connection with retries ---
   try {

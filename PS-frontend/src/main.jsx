@@ -28,6 +28,8 @@ import LandingPage from './pages/LandingPage.jsx';
 
 import PWAInstallPrompt from './components/PWAInstallPrompt.jsx';
 import PushSubscriptionManager from './components/PushSubscriptionManager.jsx';
+import LayoutWithHeader from './components/LayoutWithHeader.jsx';
+import LayoutWithoutHeader from './components/LayoutWithoutHeader.jsx';
 
 const AppLayout = () => {
   return (
@@ -60,121 +62,136 @@ let allRoutes = createBrowserRouter([
         element: <Login />,
       },
       {
-        path: "/user/success",
-        element: (
-          <ProtectedRoute>
-            <UserSuccessPage />
-          </ProtectedRoute>
-        ),
+        element: <LayoutWithoutHeader />,
+        children: [
+          {
+            path: "/user/success",
+            element: (
+              <ProtectedRoute>
+                <UserSuccessPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/reportGeneration",
+            element: (
+              <ProtectedRoute>
+                <ReportGeneration />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/chat/:userId",
+            element: (
+              <ProtectedRoute>
+                <UserChatComponent />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/assistantChat",
+            element: (
+              <ProtectedRoute>
+                <AssistantChat />
+              </ProtectedRoute>
+            )
+          },
+          {
+            path: "/user/notifications",
+            element: (
+              <ProtectedRoute>
+                <NotificationsPage />
+              </ProtectedRoute>
+            ),
+          },
+        ]
       },
+      // {
+      //   element: <LayoutWithHeader hideTopNav={true} />,
+      //   children: [
+      //   ]
+      // },
       {
-        path: "/user/home",
-        element: (
-          <ProtectedRoute>
-            <Home />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/detail1",
-        element: (
-          <ProtectedRoute>
-            <UserForm1 />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/detail2",
-        element: (
-          <ProtectedRoute>
-            <UserForm2 />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/reportGeneration",
-        element: (
-          <ProtectedRoute>
-            <ReportGeneration />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/friends",
-        element: (
-          <ProtectedRoute>
-            <Friends />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/Explore",
-        element: (
-          <ProtectedRoute>
-            <ExplorePage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/notifications",
-        element: (
-          <ProtectedRoute>
-            <NotificationsPage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/communities",
-        element: (
-          <ProtectedRoute>
-            <Community />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/Manifesto",
-        element: (
-          <ProtectedRoute>
-            <ManifestoPage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/profile",
-        element: (
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/profile/:userId",
-        element: (
-          <ProtectedRoute>
-            <Profile />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "/user/assistantChat",
-        element: (
-          <ProtectedRoute>
-            <AssistantChat />
-          </ProtectedRoute>
-        )
-      },
-      {
-        path: "/user/chat/:userId",
-        element: (
-          <ProtectedRoute>
-            <UserChatComponent />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: "*",
-        element: <Erro404 />,
-      },
+        element: <LayoutWithHeader />,
+        children: [
+          {
+            path: "/user/home",
+            element: (
+              <ProtectedRoute>
+                <Home />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/detail1",
+            element: (
+              <ProtectedRoute>
+                <UserForm1 />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/detail2",
+            element: (
+              <ProtectedRoute>
+                <UserForm2 />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/friends",
+            element: (
+              <ProtectedRoute>
+                <Friends />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/Explore",
+            element: (
+              <ProtectedRoute>
+                <ExplorePage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/communities",
+            element: (
+              <ProtectedRoute>
+                <Community />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/Manifesto",
+            element: (
+              <ProtectedRoute>
+                <ManifestoPage />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/profile",
+            element: (
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/user/profile/:userId",
+            element: (
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "*",
+            element: <Erro404 />,
+          },
+        ]
+      }
     ]
   }
 ]);
@@ -194,9 +211,8 @@ if ('serviceWorker' in navigator) {
 }
 
 const container = document.getElementById('root');
-// Create the root once and reuse it to avoid "createRoot on an already passed container" warnings
 if (!window.__PS_ROOT) {
-  window.__PS_ROOT = createRoot(container);
+  window.__PS_ROOT = createRoot(container); // this PS_ROOT property is just used for smoother development experience to avoid the "createRoot on an already passed container" warning when hot reloading. It won't affect production builds.
 }
 window.__PS_ROOT.render(
   <RouterProvider router={allRoutes} />

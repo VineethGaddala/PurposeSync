@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import io from 'socket.io-client';
-import { useLocation } from 'react-router-dom';
+import { useAuth } from '../components/useAuth';
 
 const SocketContext = createContext();
 
@@ -10,12 +10,11 @@ export const SocketProvider = ({ children }) => {
   const [socket, setSocket] = useState(null);
   const [onlineUsers, setOnlineUsers] = useState(new Set());
   const socketRef = useRef(null);
-  const location = useLocation();
+  const { isAuthenticated } = useAuth(); // Use the central auth state
 
   useEffect(() => {
     const token = localStorage.getItem('token');
 
-    // Determine if a connection attempt is needed
     // Connect if token exists AND (no socket yet OR existing socket is not connected)
     const shouldConnect = token && (!socketRef.current || !socketRef.current.connected);
     // Disconnect if no token exists AND a socket connection is active
@@ -81,9 +80,7 @@ export const SocketProvider = ({ children }) => {
       socketRef.current = null;
       setSocket(null);
     }
-    // If token exists and socketRef.current is connected, do nothing.
-    // If token does not exist and socketRef.current is null, do nothing.
-  }, [location]); // Re-run this logic on every navigation
+  }, [isAuthenticated]); // Re-run this logic only when authentication status changes
 
   // Effect for handling tab visibility changes to maintain socket connection
   useEffect(() => {
@@ -108,6 +105,7 @@ export const SocketProvider = ({ children }) => {
           document.removeEventListener('visibilitychange', handleVisibilityChange);
       };
   }, [socket]); // Re-attach if the socket instance changes
+  
   // This effect handles the final cleanup when the app is closed.
   useEffect(() => {
     return () => {

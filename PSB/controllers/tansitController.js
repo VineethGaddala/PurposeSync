@@ -51,6 +51,8 @@ const handleChatSession = async (req, res) => {
                 vimsottari: user.astro1.vimsottari
             },
             current_weather: {
+                date:today,
+                note: "the transits and sade_sati provided here are as on this date",
                 transits: activeTransits, // This is guaranteed fresh
                 sade_sati: activeSadeSati
             }

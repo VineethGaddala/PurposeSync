@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom'; // To get the friend's ID from URL
-import Header from '../components/Header';
 import '../styles/UserChat.css'
 import api from '../api';
 import { useSocket } from '../context/SocketContext';
@@ -105,7 +104,7 @@ const UserChatComponent = () => {
             sender: 'them',
             text: newMsg.content,
             timestamp: newMsg.created_at
-          }
+          } 
         ]);
       }
     };
@@ -229,7 +228,7 @@ const isOnline = onlineUsers.has(String(userId));
 
   return (
     <>
-      {/* <Header /> */}
+      
       <div className="chat-container d-flex flex-column">
           
           {/* --- Recipient Bar (New addition for 1-to-1 context) --- avatar */}

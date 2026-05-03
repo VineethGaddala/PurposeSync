@@ -1,5 +1,4 @@
 import  { useState, useEffect } from 'react'
-import Header from '../components/Header'
 import { Container } from 'react-bootstrap'
 import ProfileCompletion from '../components/ProfileCompletion'
 import '../styles/Friends.css'
@@ -35,7 +34,7 @@ export default function Community() {
 
   return (
     <>
-      <Header />
+      
       {profileProgress === 51 && (
         <Container className="friends-container d-flex flex-column align-items-center justify-content-center">
           <ProfileCompletion progress={profileProgress} />

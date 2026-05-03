@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useAuth } from '../components/useAuth';
 
 const PWAInstallContext = createContext(null);
-
+ 
 export function usePWAInstall() {
   const context = useContext(PWAInstallContext);
   if (context === null) {
@@ -34,8 +34,7 @@ export function PWAInstallProvider({ children }) {
     const wasPreviouslyInstalled = localStorage.getItem('purposeSyncPWAInstalled') === 'true';
     if (
       window.matchMedia('(display-mode: standalone)').matches ||
-      window.navigator.standalone || window.matchMedia('(display-mode: fullscreen)').matches ||
-      window.navigator.fullscreen ||
+      window.navigator.standalone ||
       wasPreviouslyInstalled
     ) {
       setIsAppInstalled(true);

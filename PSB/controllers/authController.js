@@ -9,7 +9,7 @@ exports.signup = async (req, res) => {
   const { fullName, email, password } = req.body;
 
   try {
-    // Check daily signup limit before proceeding
+    // Check daily signup limit before proceeding 
     const signupCount = await User.countSignupsToday();
     const DAILY_SIGNUP_LIMIT = 5;
 
@@ -26,13 +26,12 @@ exports.signup = async (req, res) => {
       user: {
         id: newUser.userid,
         fullname: newUser.fullname,
-        email: newUser.email,
         profile_status: newUser.profile_status || 'basic',
       },
     };
 
     // 5. Sign and return the token
-    jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '90d' }, (err, token) => {
+    jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '30d' }, (err, token) => {
       if (err) {
         console.error('JWT signing error:', err);
         return res.status(500).json({ message: 'Error signing token' });
@@ -75,12 +74,11 @@ exports.login = async (req, res) => {
       user: {
         id: user.userid,
         fullname: user.fullname,
-        email: user.email,
         profile_status: user.profile_status || 'basic',
       },
     };
 
-    jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '90d' }, (err, token) => {
+    jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '30d' }, (err, token) => {
       if (err) {
         console.error('JWT signing error:', err);
         return res.status(500).json({ message: 'Error signing token' });
@@ -202,9 +200,7 @@ exports.completeProfile = async (req, res) => { //updating the basic profile sta
     if (!user) {
       return res.status(400).json({ message: 'User not found' });
     }
-
     
-
     // Create and sign JWT with updated status
     const payload = {
       user: {
@@ -214,7 +210,7 @@ exports.completeProfile = async (req, res) => { //updating the basic profile sta
       },
     };
 
-    jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '90d' }, (err, token) => {
+    jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '30d' }, (err, token) => {
       if (err) {
         console.error('JWT signing error:', err);
         return res.status(500).json({ message: 'Error signing token' });
@@ -245,12 +241,11 @@ exports.hideProfile = async (req, res) => {
       user: {
         id: user.userid,
         fullname: user.fullname,
-        email: user.email,
         profile_status: user.profile_status,
       },
     };
 
-    jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '90d' }, (err, token) => {
+    jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '30d' }, (err, token) => {
       if (err) {
         console.error('JWT signing error:', err);
         return res.status(500).json({ message: 'Error signing token' });

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import Header from '../components/Header';
 import '../styles/UserForm1.css';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
@@ -37,7 +36,7 @@ export default function App() {
 
   return (
     <>
-      <Header />
+      
       <div className="container d-flex align-items-center justify-content-center mt-5" >
         <div className="d-flex flex-column justify-content-center align-items-center text-center  px-3 ">
 

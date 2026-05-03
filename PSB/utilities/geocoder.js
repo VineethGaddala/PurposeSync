@@ -16,7 +16,7 @@ const geocoder = NodeGeocoder(options);
 // Bottleneck setup: 1 request per 1000ms (1/sec)
 // Keep this! It prevents you from getting banned for sending too many requests.
 const limiter = new Bottleneck({
-  minTime: 2200 // Slightly increased to 2.2s to be safer
+  minTime: 200 // Slightly increased to 2s to be safer
 });
 
 // Wrap geocode in limiter

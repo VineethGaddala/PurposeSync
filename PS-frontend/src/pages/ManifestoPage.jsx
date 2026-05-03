@@ -1,13 +1,12 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import Header from '../components/Header';
 import '../styles/ManifestoPage.css';
 import ExpandableText from '../components/ExpandableText';
 
 const ManifestoPage = () => {
   return (
     <>
-      <Header />
+      
       <div className="about-wrapper min-vh-100">
         
         {/* --- Hero Section & Philosophy --- */}
