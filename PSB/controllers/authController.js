@@ -2,6 +2,7 @@ const User = require('../models/authModel');
 const Status = require('../models/profileStatusModel');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const sendEmail = require('../utilities/sendEmail');
  
 exports.signup = async (req, res) => {

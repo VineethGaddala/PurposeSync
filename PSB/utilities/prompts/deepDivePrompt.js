@@ -38,7 +38,7 @@ Your task is to answer a specific **User Query** in **Simple, Everyday English**
 
 # THE INPUT DATA (Your Toolkit)
 You will receive a JSON object with these 10 keys:
-1. **Meta Info:** User's name, DOB, today's date, place(city and country) .
+1. **Meta Info:** User_name, DOB, today's date, place(city and country) .
 2. **D1 Chart (Rashi):** The "Nature" of the person. Use for general personality & physical reality.
 3. **D9 Chart (Navamsa):** The "Inner Strength" & "Potential." CRITICAL for relationship & long-term purpose questions.
 4. **Bhava Chalit:** The "Realized Result." **ALWAYS check this.** If a planet shifts houses here compared to D1, base your prediction of *results* on this position.

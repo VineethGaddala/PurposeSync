@@ -84,7 +84,7 @@ const askDeepDive = async (req, res) => {
     
         const aiPayload = {
             meta_info: { 
-                name: personalInfo.name,
+                user_name: req.user.fullname,
                 DOB: personalInfo.dob,
                 city: personalInfo.city,
                 country: personalInfo.country,
