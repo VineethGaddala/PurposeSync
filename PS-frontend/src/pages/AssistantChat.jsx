@@ -85,7 +85,7 @@ const ChatComponent = () => {
     fetchHistoryAndInitialData();
   }, [profileStatus, fetchCredits]);
 
-  // Effect to get profile status from token
+  // Effect to get profile status from token Love &
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
@@ -250,11 +250,11 @@ const ChatComponent = () => {
     "Tell me about my hidden talents that I haven't used yet.",
     "Who am I at my core and what is my true nature?"
   ],
-  "Strengths & Weaknesses": [
-    "What are my top 3 natural strengths I can rely on?",
-    "What are the biggest weaknesses I need to work on?",
-    "What are the secret opportunities I should be looking for?",
-    "What are the hidden threats that might hold me back?"
+  "Life Path & Future": [
+    "What does my immediate future look like right now?",
+    "Am I on the right track in life or do I need a major change?",
+    "What were the key lessons I was supposed to learn from my past?",
+    "What are the major life events coming my way this year?"
   ],
   "Love & Relationships": [
     "Tell me about my love life and what to expect.",
@@ -268,17 +268,17 @@ const ChatComponent = () => {
     "When is a good time for me to make a big financial move?",
     "Why do I struggle to save money even when I try?"
   ],
-  "Brain & Learning": [
+  "Strengths & Weaknesses": [
+    "What are my top 3 natural strengths I can rely on?",
+    "What are the biggest weaknesses I need to work on?",
+    "What are the secret opportunities I should be looking for?",
+    "What are the hidden threats that might hold me back?"
+  ],
+  "Brain patterns & Learning": [
     "What is my natural learning style and how do I process info?",
     "Why do I find it hard to focus on certain types of tasks?",
     "How can I improve my memory and mental clarity?",
     "What is the best way for me to learn new, complex skills?"
-  ],
-  "Life Path & Future": [
-    "What does my immediate future look like right now?",
-    "Am I on the right track in life or do I need a major change?",
-    "What were the key lessons I was supposed to learn from my past?",
-    "What are the major life events coming my way this year?"
   ]
 };
 
@@ -404,7 +404,7 @@ const ChatComponent = () => {
                       marginBottom: '0.5rem',
                       backgroundColor: '#1E1E2E',
                       border: '1px solid #3a3a5a',
-                      maxHeight: '40vh',
+                      maxHeight: '45vh',
                       overflowY: 'auto',
                       zIndex: 10
                   }}>
@@ -456,10 +456,10 @@ const ChatComponent = () => {
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     rows={1}
-                    style={{ resize: 'none', overflowY: 'auto', minHeight: '40px', maxHeight: '350px' }} // Disable textarea if profile is Basic or AI is typing
-                    disabled={isDeepDiveDisabled || isTyping || isLimitReached}
+                    style={{ resize: 'none', overflowY: 'auto', minHeight: '40px', maxHeight: '350px' }}
+                    disabled={isDeepDiveDisabled || isTyping}
                 />
-                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled }>
+                <button className="btn send-button" type="submit" disabled={!inputValue.trim() || isTyping || isDeepDiveDisabled}>
                     <SendIcon />
                 </button>
                 </form>
