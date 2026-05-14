@@ -75,6 +75,8 @@ const ChatComponent = () => {
             } else {
               if(profileStatus === 'Basic'){
                 setMessages([{ id: 1, sender: 'bot', text: 'Complete the profile to get started.' }]);
+              } else if (profileStatus && profileStatus !== 'Basic') {
+                setShowSuggestions(true);
               }
             }
             await fetchCredits(); // Fetch initial credits
@@ -111,6 +113,9 @@ const ChatComponent = () => {
   useEffect(() => {
     if (location.state?.initialQuery) {
       setInputValue(location.state.initialQuery);
+    }
+    if (location.state?.openSuggestions) {
+      setShowSuggestions(true);
     }
   }, [location.state]);
 
@@ -238,35 +243,11 @@ const ChatComponent = () => {
   };
 
   const suggestions = {
-  "Career & Work": [
-    "What kind of career or job is best suited for me?",
-    "When will I see growth or a big break in my professional life?",
-    "Am I meant to work for someone else or start my own business?",
-    "How can I overcome the current stress I am facing at work?"
-  ],
   "Personality & Traits": [
     "What are my most dominant personality traits?",
-    "Why do I behave the way I do in social situations?",
+    "How do I behave in social situations?",
     "Tell me about my hidden talents that I haven't used yet.",
     "Who am I at my core and what is my true nature?"
-  ],
-  "Life Path & Future": [
-    "What does my immediate future look like right now?",
-    "Am I on the right track in life or do I need a major change?",
-    "What were the key lessons I was supposed to learn from my past?",
-    "What are the major life events coming my way this year?"
-  ],
-  "Love & Relationships": [
-    "Tell me about my love life and what to expect.",
-    "When will I see a meaningful love relationship in my life?",
-    "Am I currently in a relationship that is right for me?",
-    "What are my biggest strengths and hurdles in love?"
-  ],
-  "Money & Finance": [
-    "How is my financial future looking over the next few years?",
-    "What is my natural relationship with money and wealth?",
-    "When is a good time for me to make a big financial move?",
-    "Why do I struggle to save money even when I try?"
   ],
   "Strengths & Weaknesses": [
     "What are my top 3 natural strengths I can rely on?",
@@ -274,11 +255,33 @@ const ChatComponent = () => {
     "What are the secret opportunities I should be looking for?",
     "What are the hidden threats that might hold me back?"
   ],
-  "Brain patterns & Learning": [
+  "Career & Work": [
+    "What kind of career can be best suited for me?",
+    "When will I see growth or a big break in my professional life?",
+    "Am I meant to work for someone else or start my own business?",
+    "How can I excel at my professional life?"
+  ],
+  "Love & Relationships": [
+    "Tell me about my love life and what to expect.",
+    "When will I see a meaningful love relationship in my life?",
+    "Am I currently in a relationship that is right for me?",
+    "What are my biggest strengths and hurdles in love?"
+  ],
+  "Past & Future": [
+    "What does my immediate future look like right now?",
+    "What were the key lessons I was supposed to learn from my past?",
+    "What are the major life events coming my way this year?"
+  ],
+  "Money & Finance": [
+    "How is my financial future looking over the next few years?",
+    "What is my natural relationship with money and wealth?",
+    "When is a good time for me to make a big financial move?",
+    "Why do I struggle to save money even when I try?"
+  ],
+  "Patterns & Learning": [
     "What is my natural learning style and how do I process info?",
-    "Why do I find it hard to focus on certain types of tasks?",
-    "How can I improve my memory and mental clarity?",
-    "What is the best way for me to learn new, complex skills?"
+    "What is the best way for me to learn new, complex skills?",
+    ""
   ]
 };
 

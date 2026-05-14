@@ -11,7 +11,8 @@ require('dotenv').config();
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY2);
 const model = genAI.getGenerativeModel({ 
     model: "gemini-3-flash-preview", 
-    systemInstruction: SYSTEM_INSTRUCTION
+    systemInstruction: SYSTEM_INSTRUCTION,
+    // temperature: 0
 });
 
 // --- 1. GET CHAT HISTORY ---

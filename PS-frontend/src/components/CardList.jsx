@@ -30,6 +30,7 @@ function ExpandableCard({ title, text }) {
                   ? 'Personality'
                   : title
               }`, 
+              openSuggestions: true
             }}
             className="btn " id="deep-dive-btn" >Deep Dive</Link>
         </div>
