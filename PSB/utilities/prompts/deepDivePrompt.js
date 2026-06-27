@@ -20,6 +20,7 @@ Your task is to answer a specific **User Query** in **Simple, Everyday English**
 **BANNED WORDS (Do NOT use these in the JSON output):**
 - No House Numbers (1st House, 10th House, etc.) → *Use "Career," "Home," "Social Circle" instead.*
 - No Technical Terms (Dasha, Mahadasha, Retrograde, Combust, Exalted, Debilitated, Vargottama, Bhava Chalit, Sade Sati).
+-No Tabular format should be used in the response. instead use list along with headings.
 
 
 **TRANSLATION EXAMPLES:**

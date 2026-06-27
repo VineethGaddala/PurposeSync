@@ -1,5 +1,6 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+const Groq = require("groq-sdk");
 const AstroModel = require('../models/astroAPI_Model');
+const ProfileModel = require('../models/profilesModel')
 const Story = require('../models/storyModeModel');
 const SYSTEM_INSTRUCTION = require('../utilities/prompts/storyModePrompt');
 require('dotenv').config();
@@ -45,14 +46,11 @@ const safeJsonParse = (str) => {
     }
 };
 
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_SKEY);
-
-// Only ONE Model needed now (The Creative Storyteller)
-const storyModel = genAI.getGenerativeModel({ 
-    model: "gemini-3-flash-preview", 
-    systemInstruction: SYSTEM_INSTRUCTION,
-    generationConfig: { responseMimeType: "application/json" } 
+// Initialize Groq
+const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY // Update env variable name
 });
+
 
 const generateStory = async(req, res) => {    
     try {
@@ -73,11 +71,10 @@ const generateStory = async(req, res) => {
         // 2. Prepare AI Payload
         const aiPayload = {
             meta_info: { 
-                name: personalInfo.name,
+                name: req.user.fullname,
                 DOB: personalInfo.dob,
                 gender: personalInfo.gender,
-                city: personalInfo.city,
-                country: personalInfo.country,
+                country: "India", // hard coded
                 current_date: new Date().toISOString().split('T')[0],
             }, 
             d1: user.d1, 
@@ -91,9 +88,23 @@ const generateStory = async(req, res) => {
             ashtakavarga: user.ashtakavarga,
         };
 
+
         // 3. Generate Story Narrative (Creative AI)
-        const result = await storyModel.generateContent(JSON.stringify(aiPayload));
-        const rawResponseText = result.response.text();
+        const result = await groq.chat.completions.create({
+            model: "openai/gpt-oss-120b",
+            messages: [
+                {
+                    role: "user",
+                    content: `${SYSTEM_INSTRUCTION} \n\n\n\n\n ${JSON.stringify(aiPayload)}`, // groq suggests to combine system instructions within the user query 
+                }
+            ],
+            temperature: 0.7,
+            reasoning_effort: "medium",
+            reasoning_format: "parsed",
+            response_format: { type: "json_object" },
+        }); 
+        console.log(result.choices[0].message);
+        const rawResponseText = result.choices[0].message.content;
         const storyData = safeJsonParse(rawResponseText);
 
         if (!storyData) {

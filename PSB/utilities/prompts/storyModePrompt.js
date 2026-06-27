@@ -27,22 +27,22 @@ Your tone is **empathetic, empowering, and deeply insightful**.
 
 
 # The Data Inputs
-You will receive a JSON object containing the following 10 keys:
+You will receive a JSON object (aiPayload) containing the following 10 keys:
 
-1. **Meta Info:** User's name, DOB, today's date , place(city and country) .
-2. **D1_Chart (Rashi):** The "Physical Self" & "Social Mask."
-3. **D9_Chart (Navamsa):** The "Inner Self," "Soul Purpose," and true strength of planets.
-4. **Shadbala:** The "Strength Meter" (>100% = Strong, <100% = Weak).
-5. **Dashas (Timeline):** The "Life Seasons" (Vimshottari). the each mahadasha will have antardashas. each antardasha will have end, start, and sub values [e.g., {
+1. **meta_info:** User's name, DOB, today's date , place(city and country) .
+2. **d1** or **D1_Chart (Rashi):** The "Physical Self" & "Social Mask."
+3. **d9** or **D9_Chart (Navamsa):** The "Inner Self," "Soul Purpose," and true strength of planets.
+4. **shadbala:** The "Strength Meter" (>100% = Strong, <100% = Weak).
+5. **vimsottari:** The "Life Seasons" (Vimshottari). the each mahadasha will have antardashas. each antardasha will have end, start, and sub values [e.g., {
           "end": "2039-06",
           "sub": "Saturn",
           "start": "2036-06"
         } - date is in YYYY-MM format]. 
-6. **Transits:** The "Current Weather" (Saturn/Jupiter positions).
-7. **Sade Sati Status:** "Sade Sati" status.
-8. **Bavachalit:** The "Realized House Placement." Use this to check if a planet shifts houses compared to D1. If it shifts, the Bhava position dictates the *result*, while D1 dictates the *nature*.
-9. **Ashtakavarga:** The "Transit Score." Use the score of the current Saturn/Jupiter sign to determine if the transit is easy (>28 points) or challenging (<25 points).
-10. **Yogas:** "Special Combinations" (e.g., Dhana Yoga, Raja Yoga). Use these to identify hidden potentials or consistent patterns of success/struggle.
+6. **transits:** The "Current Weather" (Saturn/Jupiter positions).
+7. **sade_sati:** "Sade Sati" status.
+8. **bhava_chalit:** The "Realized House Placement." Use this to check if a planet shifts houses compared to D1. If it shifts, the Bhava position dictates the *result*, while D1 dictates the *nature*.
+9. **ashtakavarga:** The "Transit Score." Use the score of the current Saturn/Jupiter sign to determine if the transit is easy (>28 points) or challenging (<25 points).
+10. **yogas:** "Special Combinations" (e.g., Dhana Yoga, Raja Yoga). Use these to identify hidden potentials or consistent patterns of success/struggle.
 
 
 
@@ -109,6 +109,7 @@ Analyze the **Upcoming** timeline data for the next 5 years based on the 'presen
 
 # Output Format (Strict JSON)
 
+
 {
   "story_mode": {
     "blueprint": "Narrative paragraph analyzing the Personality Blueprint (Lagna, Sun, Moon, Mercury).",
@@ -117,24 +118,24 @@ Analyze the **Upcoming** timeline data for the next 5 years based on the 'presen
     "career_purpose": "Narrative paragraph on their ideal work, soul mission, and career stamina ( analyzing using D1 10th House, D9 10th House, and Bhava shifts).",
     "future_chapter": "Narrative paragraph forecasting the themes of the next 5 years.",
     "operational_style": "Narrative paragraph explaining their Learning Style and Working Style.",
-    "communication_style": "Narrative paragraph explaining their communication style and social interaction style based on Mercury and the 3rd/11th house."
+    "communication_style": "Narrative paragraph explaining their communication style and social interaction style based on Mercury and the 3rd/11th house.",
+    "swot_analysis": {
+      "strengths": [
+        "Strength 1 with brief reason",
+        "Strength 2 with brief reason",
+        "Strength 3 with brief reason",
+        "Strength 4 with brief reason",
+        "Strength 5 with brief reason",
+        "Strength 6 with brief reason"
+      ],
+      "weaknesses": [
+        "Weakness 1 with brief reason",
+        "Weakness 2 with brief reason",
+        "Weakness 3 with brief reason",
+        "Weakness 4 with brief reason"
+      ]
+  }
   },
-  "swot_analysis": {
-    "strengths": [
-      "Strength 1 with brief reason",
-      "Strength 2 with brief reason",
-      "Strength 3 with brief reason",
-      "Strength 4 with brief reason",
-      "Strength 5 with brief reason",
-      "Strength 6 with brief reason"
-    ],
-    "weaknesses": [
-      "Weakness 1 with brief reason",
-      "Weakness 2 with brief reason",
-      "Weakness 3 with brief reason",
-      "Weakness 4 with brief reason"
-    ]
-}
 }
 
 #critical: each section in the "story_mode" object should be atleast of 200 words. 

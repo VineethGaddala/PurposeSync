@@ -95,10 +95,7 @@ export default function CardList() {
           const details = await api.get('/user/storyMode');
           
           if (details && details.data) {
-            const processedData = {
-              ...(details.data.story_mode || {}),
-              swot_analysis: details.data.swot_analysis
-            };
+            const processedData = details.data.story_mode || {};
             setStoryData(processedData);
             sessionStorage.setItem('storyData', JSON.stringify(processedData));
           }
@@ -127,36 +124,36 @@ export default function CardList() {
       title: "Communication Style",
       text: storyData?.communication_style || "Complete basic profile to get personalised insights."
     },
-    {
-      title: "Strengths & Weakness",
-      text: (storyData?.swot_analysis) ? (
-        <div>
-          {/* Strengths Section */}
-          {(storyData.swot_analysis.strengths?.length > 0) && (
-            <div className="mb-3">
-              <h5 className="swot-sub-heading">Strengths :</h5>
-              <ul className="mb-1">
-                {storyData.swot_analysis.strengths.map((s, i) => (
-                  <li className="mb-2" key={i}>{s}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Weaknesses Section - Fixed the .length check */}
-          {(storyData.swot_analysis.weaknesses?.length > 0) && (
-            <div>
-              <h5 className="swot-sub-heading">Weaknesses :</h5>
-              <ul className="mb-1">
-                {storyData.swot_analysis.weaknesses.map((w, i) => (
-                  <li className="" key={i}>{w}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+  {
+  title: "Strengths & Weakness",
+  text: (storyData?.swot_analysis) ? (
+    <div>
+      {/* Strengths Section */}
+      {storyData.swot_analysis.strengths?.length > 0 && (
+        <div className="mb-3">
+          <h6 className="swot-sub-heading fw-bold ">Strengths:</h6>
+          <ul className="mb-1 ps-3">
+            {storyData.swot_analysis.strengths.map((s, i) => (
+              <li className="mb-1" key={i}>{s}</li>
+            ))}
+          </ul>
         </div>
-      ) : "Complete basic profile to get personalised insights."
-    },
+      )}
+
+      {/* Weaknesses Section - Now with proper length check and consistent styling */}
+      {storyData.swot_analysis.weaknesses?.length > 0 && (
+        <div>
+          <h6 className="swot-sub-heading fw-bold ">Weaknesses:</h6>
+          <ul className="mb-1 ps-3">
+            {storyData.swot_analysis.weaknesses.map((w, i) => (
+              <li className="mb-1" key={i}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  ) : "Complete basic profile to get personalised insights."
+},
     {
       title: "Career & Purpose",
       text: storyData?.career_purpose || "Complete basic profile to get personalised insights."

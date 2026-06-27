@@ -1,4 +1,4 @@
-const { GoogleGenerativeAI } = require("@google/generative-ai");
+const Groq = require("groq-sdk");
 const crypto = require('crypto');
 const AstroModel = require('../models/astroAPI_Model');
 const ChatHistoryModel = require('../models/deepDiveHistoryModel'); // Ensure this model has the new methods
@@ -7,12 +7,9 @@ const { sendNotificationToUser } = require('../controllers/notificationControlle
 const SYSTEM_INSTRUCTION = require('../utilities/prompts/deepDivePrompt'); 
 require('dotenv').config();
 
-// Initialize Gemini
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY2);
-const model = genAI.getGenerativeModel({ 
-    model: "gemini-3-flash-preview", 
-    systemInstruction: SYSTEM_INSTRUCTION,
-    // temperature: 0
+// Initialize Groq
+const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY // Update env variable name
 });
 
 // --- 1. GET CHAT HISTORY ---
@@ -119,8 +116,21 @@ const askDeepDive = async (req, res) => {
         });
 
         // 6. Call Gemini API
-        const result = await model.generateContent(finalPrompt);
-        const finalAnswerForUser = result.response.text();
+        const result = await groq.chat.completions.create({
+            model: "openai/gpt-oss-120b",
+            messages: [
+                {
+                    role: "user",
+                    content: `${SYSTEM_INSTRUCTION} \n \n \n \n \n \n \n \n ${finalPrompt}` // groq suggests to combine system instructions within the user query 
+                }
+            ],
+            temperature: 0.6,
+            reasoning_effort: "medium",
+            reasoning_format: "parsed",
+        }); 
+        console.log(result.choices[0].message)
+        const finalAnswerForUser = result.choices[0].message.content;
+        console.log(finalAnswerForUser)
 
         // 8. Create an array of the new messages for UI
         const newMessages = [
