@@ -122,12 +122,17 @@ const askDeepDive = async (req, res) => {
             messages: [
                 {
                     role: "user",
-                    content: `${SYSTEM_INSTRUCTION} \n \n \n \n \n \n \n \n ${finalPrompt}` // groq suggests to combine system instructions within the user query 
+                    content: SYSTEM_INSTRUCTION
+                },
+                {
+                    role: "user",
+                    content: finalPrompt // groq suggests to combine system instructions within the user query 
                 }
             ],
             temperature: 0.6,
             // reasoning_effort: "medium",
-            // reasoning_format: "parsed",
+            // reasoning_format: "hidden",
+            // max_completion_tokens: 2000
         }); 
         console.log(result)
         const finalAnswerForUser = result.choices[0].message.content;

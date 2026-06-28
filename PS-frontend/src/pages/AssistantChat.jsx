@@ -268,7 +268,7 @@ const ChatComponent = () => {
     "What are my biggest strengths and hurdles in love?"
   ],
   "Past & Future": [
-    "What does my immediate future look like right now?",
+    "How does my immediate future look like right now?",
     "What were the key lessons I was supposed to learn from my past?",
     "What are the major life events coming my way this year?"
   ],
