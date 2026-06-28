@@ -91,7 +91,8 @@ const generateStory = async(req, res) => {
 
         // 3. Generate Story Narrative (Creative AI)
         const result = await groq.chat.completions.create({
-            model: "openai/gpt-oss-120b",
+            // model: "openai/gpt-oss-120b",
+            model: "llama-3.3-70b-versatile",
             messages: [
                 {
                     role: "user",
@@ -99,8 +100,8 @@ const generateStory = async(req, res) => {
                 }
             ],
             temperature: 0.7,
-            reasoning_effort: "medium",
-            reasoning_format: "parsed",
+            // reasoning_effort: "medium",
+            // reasoning_format: "parsed",
             response_format: { type: "json_object" },
         }); 
         console.log(result.choices[0].message);

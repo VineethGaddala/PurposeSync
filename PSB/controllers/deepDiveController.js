@@ -117,7 +117,8 @@ const askDeepDive = async (req, res) => {
 
         // 6. Call Gemini API
         const result = await groq.chat.completions.create({
-            model: "openai/gpt-oss-120b",
+            // model: "openai/gpt-oss-120b",
+            model: "llama-3.3-70b-versatile",
             messages: [
                 {
                     role: "user",
@@ -125,10 +126,10 @@ const askDeepDive = async (req, res) => {
                 }
             ],
             temperature: 0.6,
-            reasoning_effort: "medium",
-            reasoning_format: "parsed",
+            // reasoning_effort: "medium",
+            // reasoning_format: "parsed",
         }); 
-        console.log(result.choices[0].message)
+        console.log(result)
         const finalAnswerForUser = result.choices[0].message.content;
         console.log(finalAnswerForUser)
 
